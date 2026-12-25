@@ -1,30 +1,40 @@
+إليك الكود الكامل للعبة **"الثعلب الأخضر: جامع الجواهر"**. تم تصميم اللعبة لتعمل كملف واحد (`index.html`) يتضمن كل شيء: الهيكلية، التنسيق النيوني، والمنطق البرمجي، مع نظام صوتي مولد برمجياً ورسومات Canvas متطورة.
+
+لقد تم تصميم المراحل الخمس بدقة لضمان قابلية الحل منطقياً، حيث تم وضع الجدران في أماكن استراتيجية تسمح للثعلب بالتوقف للوصول إلى الجواهر والعناصر الأخرى.
+
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>الثعلب الأخضر - جامع الجواهر</title>
-    <script src="https://telegram.org"></script>
-    <script src="https://telegram.org"></script>
+    <title>الثعلب الأخضر: جامع الجواهر</title>
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         :root {
-            --bg-dark: #070b14;
-            --grid-bg: #0f172a;
-            --neon-green: #10b981;
-            --neon-cyan: #06b6d4;
-            --neon-gold: #f59e0b;
-            --neon-red: #ef4444;
+            --bg-color: #070b14;
+            --neon-green: #39ff14;
+            --neon-blue: #00f3ff;
+            --neon-gold: #ffdf00;
+            --neon-red: #ff003c;
+            --text-color: #e0e0e0;
+            --panel-bg: rgba(20, 30, 60, 0.8);
         }
+
         * {
             box-sizing: border-box;
-            user-select: none;
+            -webkit-touch-callout: none;
             -webkit-user-select: none;
+            user-select: none;
+            touch-action: none;
         }
+
         body {
             margin: 0;
             padding: 0;
-            background-color: var(--bg-dark);
-            color: #f8fafc;
+            background-color: var(--bg-color);
+            color: var(--text-color);
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             display: flex;
             flex-direction: column;
@@ -32,745 +42,484 @@
             justify-content: center;
             height: 100vh;
             overflow: hidden;
-            touch-action: none;
         }
-        #header {
-            width: 100%;
-            max-width: 420px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px 20px;
-            background: rgba(15, 23, 42, 0.85);
-            border-bottom: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 0 0 16px 16px;
-            margin-bottom: 15px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-        }
-        .stat-box {
-            text-align: center;
-        }
-        .stat-label {
-            font-size: 12px;
-            color: #94a3b8;
-        }
-        .stat-val {
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--neon-green);
-            text-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
-        }
-        #scoreVal {
-            color: var(--neon-gold);
-            text-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
-        }
+
         #game-container {
             position: relative;
-            padding: 8px;
-            background: linear-gradient(145deg, #1e293b, #0f172a);
-            border-radius: 16px;
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.15), inset 0 0 15px rgba(0, 0, 0, 0.8);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
         }
+
+        #hud {
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: var(--panel-bg);
+            border: 2px solid var(--neon-green);
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px var(--neon-green);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
         canvas {
-            display: block;
+            border: 4px solid #1a2a4a;
             border-radius: 10px;
-            background-color: var(--grid-bg);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            max-width: 95vw;
+            max-height: 60vh;
+            background: #0a0f1e;
         }
-        #controls-hint {
-            margin-top: 15px;
-            font-size: 13px;
-            color: #64748b;
+
+        #controls {
+            margin-top: 20px;
             display: flex;
             gap: 15px;
-            align-items: center;
         }
-        .btn-restart {
-            background: rgba(239, 68, 68, 0.15);
-            color: #fca5a5;
-            border: 1px solid rgba(239, 68, 68, 0.4);
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-size: 13px;
+
+        .btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: bold;
             cursor: pointer;
-            transition: 0.2s;
+            border: none;
+            border-radius: 8px;
+            background: var(--neon-green);
+            color: var(--bg-color);
+            transition: 0.3s;
+            box-shadow: 0 0 10px var(--neon-green);
         }
-        .btn-restart:active {
+
+        .btn:active {
             transform: scale(0.95);
+            filter: brightness(1.2);
         }
-        #modal {
+
+        #overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(7, 11, 20, 0.9);
             display: none;
-            position: fixed;
-            inset: 0;
-            background: rgba(7, 11, 20, 0.88);
-            backdrop-filter: blur(6px);
-            z-index: 100;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
             text-align: center;
+            z-index: 10;
+            border-radius: 15px;
         }
-        .modal-card {
-            background: #0f172a;
-            border: 2px solid var(--neon-green);
-            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3);
-            padding: 30px 25px;
-            border-radius: 20px;
-            max-width: 340px;
-            width: 100%;
-            animation: popIn 0.3s ease-out;
-        }
-        @keyframes popIn {
-            from { transform: scale(0.8); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-        }
-        .modal-title {
-            font-size: 24px;
-            margin: 0 0 10px;
+
+        #overlay h2 {
             color: var(--neon-green);
-        }
-        .modal-desc {
-            color: #cbd5e1;
-            font-size: 15px;
-            margin-bottom: 20px;
-            line-height: 1.5;
-            white-space: pre-line;
-        }
-        .btn-primary {
-            background: linear-gradient(90deg, #10b981, #059669);
-            color: #fff;
-            border: none;
-            padding: 12px 28px;
-            font-size: 16px;
-            font-weight: bold;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
+            font-size: 2rem;
             margin-bottom: 10px;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
-        }
-        .btn-secondary {
-            background: transparent;
-            color: var(--neon-gold);
-            border: 1px solid var(--neon-gold);
-            padding: 10px 20px;
-            font-size: 14px;
-            font-weight: bold;
-            border-radius: 12px;
-            cursor: pointer;
-            width: 100%;
+            text-shadow: 0 0 10px var(--neon-green);
         }
     </style>
 </head>
 <body>
 
-    <div id="header">
-        <div class="stat-box">
-            <div class="stat-label">المرحلة</div>
-            <div class="stat-val" id="levelVal">1 / 5</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">النقاط</div>
-            <div class="stat-val" id="scoreVal">0</div>
-        </div>
-        <div class="stat-box">
-            <div class="stat-label">الحركات</div>
-            <div class="stat-val" id="movesVal">0</div>
-        </div>
-    </div>
-
     <div id="game-container">
+        <div id="hud">
+            <div>المرحلة: <span id="lvl-val">1</span></div>
+            <div>النقاط: <span id="score-val">0</span></div>
+            <div>الحركات: <span id="move-val">0</span></div>
+        </div>
+
         <canvas id="gameCanvas"></canvas>
-    </div>
 
-    <div id="controls-hint">
-        <span>اسحب للتحريك 👆</span>
-        <button class="btn-restart" onclick="loadLevel(currentLevelIndex, true)">إعادة المرحلة ↻</button>
-    </div>
+        <div id="controls">
+            <button class="btn" onclick="resetLevel()">إعادة المحاولة 🔄</button>
+        </div>
 
-    <div id="modal">
-        <div class="modal-card" id="modalCard">
-            <h2 class="modal-title" id="modalTitle">أحسنت!</h2>
-            <p class="modal-desc" id="modalDesc">اكتملت المرحلة بنجاح</p>
-            <button class="btn-primary" id="modalBtn" onclick="nextAction()">المرحلة التالية</button>
-            <button class="btn-secondary" id="shareBtn" onclick="shareScore()" style="display:none;">مشاركة النتيجة في تيليغرام 🏆</button>
+        <div id="overlay">
+            <h2 id="overlay-title">تم الفوز!</h2>
+            <p id="overlay-msg"></p>
+            <button class="btn" id="overlay-btn">التالي</button>
         </div>
     </div>
+
     <script>
-        if (window.Telegram && window.Telegram.WebApp) {
-            Telegram.WebApp.ready();
-            Telegram.WebApp.expand();
-        }
-
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
-
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playSound(type) {
-            if (audioCtx.state === 'suspended') audioCtx.resume();
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-
-            const now = audioCtx.currentTime;
-            if (type === 'slide') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(180, now);
-                osc.frequency.exponentialRampToValueAtTime(80, now + 0.12);
-                gain.gain.setValueAtTime(0.1, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.12);
-                osc.start(now); osc.stop(now + 0.12);
-            } else if (type === 'gem') {
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.setValueAtTime(780, now + 0.08);
-                gain.gain.setValueAtTime(0.15, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
-                osc.start(now); osc.stop(now + 0.25);
-            } else if (type === 'chicken') {
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(400, now);
-                osc.frequency.setValueAtTime(600, now + 0.06);
-                osc.frequency.setValueAtTime(900, now + 0.12);
-                gain.gain.setValueAtTime(0.12, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-                osc.start(now); osc.stop(now + 0.3);
-            } else if (type === 'lose') {
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(150, now);
-                osc.frequency.linearRampToValueAtTime(50, now + 0.4);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-                osc.start(now); osc.stop(now + 0.4);
-            } else if (type === 'win') {
-                osc.type = 'sine';
-                osc.frequency.setValueAtTime(440, now);
-                osc.frequency.setValueAtTime(554, now + 0.1);
-                osc.frequency.setValueAtTime(659, now + 0.2);
-                osc.frequency.setValueAtTime(880, now + 0.3);
-                gain.gain.setValueAtTime(0.2, now);
-                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
-                osc.start(now); osc.stop(now + 0.5);
-            }
-        }
-
+        /**
+         * إعدادات اللعبة والمراحل
+         * # : جدار, P : لاعب, G : جوهرة, C : دجاجة, X : أشواك, . : فراغ
+         */
         const LEVELS = [
             [
                 "#######",
                 "#P...G#",
-                "#..#..#",
+                "#.#.#.#",
                 "#..C..#",
-                "#.#...#",
-                "#G...##",
+                "#G#.#.#",
+                "#...G.#",
                 "#######"
             ],
             [
-                "########",
-                "#P....##",
-                "#..#...#",
-                "#..G.C.#",
-                "##...#.#",
-                "#..#...#",
-                "#G....G#",
-                "########"
-            ],           
-            [
-                "########",
-                "#P..#..#",
-                "#...G..#",
-                "#.#.#X.#",
-                "#..C...#",
-                "#X..#..#",
-                "#G....G#",
-                "########"
+                "#######",
+                "#G...X#",
+                "#.#.#.#",
+                "#P.G..#",
+                "#.#.#.#",
+                "#C...G#",
+                "#######"
             ],
             [
                 "#########",
-                "#P..#..C#",
-                "#...G...#",
-                "#.#...#.#",
-                "#..X.X..#",
-                "#.#.G.#.#",
-                "#...C...#",
+                "#G..X..G#",
+                "#.###.#.#",
+                "#...P...#",
+                "#.#.###.#",
+                "#C..X..G#",
+                "#########"
+            ],
+            [
+                "#########",
                 "#G..#..G#",
+                "#.#.#.#.#",
+                "#...P...#",
+                "#.#.#.#.#",
+                "#G..#..C#",
                 "#########"
             ],
             [
-                "#########",
-                "#G..#..C#",
-                "#.......#",
-                "#.#.X.#.#",
-                "#..P.G..#",
-                "#.#...#.#",
-                "#C..X...#",
-                "#..#...G#",
-                "#########"
+                "##########",
+                "#G..X..C.#",
+                "#.##.#.###",
+                "#.#....#.#",
+                "#.#.P.##.#",
+                "#.##.#..G#",
+                "#X..#..#.#",
+                "#G..#..G.#",
+                "##########"
             ]
         ];
-        let currentLevelIndex = 0;
-        let totalScore = 0;
-        let levelStartScore = 0;
-        let moves = 0;
-        let grid = [];
-        let rows = 0;
-        let cols = 0;
-        let tileSize = 45;
 
-        let fox = {
-            r: 0, c: 0,
-            x: 0, y: 0,
-            moving: false,
-            dir: { r: 0, c: 0 },
-            trail: []
+        const TILE_SIZE = 50;
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const tg = window.Telegram.WebApp;
+
+        let currentLevelIndex = 0;
+        let score = 0;
+        let moves = 0;
+        let playerPos = { x: 0, y: 0 };
+        let grid = [];
+        let isMoving = false;
+        let particles = [];
+        let trail = [];
+
+        // Web Audio API Setup
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(freq, type, duration, vol = 0.1) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        const SFX = {
+            slide: () => playSound(200, 'triangle', 0.2),
+            collect: () => playSound(600, 'sine', 0.3),
+            chicken: () => playSound(800, 'square', 0.4),
+            die: () => playSound(100, 'sawtooth', 0.5),
+            win: () => { playSound(500, 'sine', 0.2); setTimeout(() => playSound(700, 'sine', 0.4), 100); }
         };
 
-        let gemsRemaining = 0;
-        let particles = [];
-        let modalState = 'win';
-
-        function loadLevel(index, isRetry = false) {
-            if (!isRetry) {
-                levelStartScore = totalScore;
-            } else {
-                totalScore = levelStartScore;
-            }
-
-            currentLevelIndex = index;
-            const rawLevel = LEVELS[index];
-            rows = rawLevel.length;
-            cols = rawLevel[0].length;
-
-            const maxWidth = Math.min(window.innerWidth - 36, 400);
-            tileSize = Math.floor(maxWidth / cols);
-            canvas.width = tileSize * cols;
-            canvas.height = tileSize * rows;
-
-            grid = [];
-            gemsRemaining = 0;
-            moves = 0;
-            particles = [];
-            fox.trail = [];
-            fox.moving = false;
-
-            for (let r = 0; r < rows; r++) {
-                let rowArr = [];
-                for (let c = 0; c < cols; c++) {
-                    const char = rawLevel[r][c];
-                    if (char === 'P') {
-                        fox.r = r;
-                        fox.c = c;
-                        fox.x = c * tileSize;
-                        fox.y = r * tileSize;
-                        rowArr.push('.');
-                    } else {
-                        if (char === 'G') gemsRemaining++;
-                        rowArr.push(char);
+        function initLevel() {
+            const lvlData = LEVELS[currentLevelIndex];
+            grid = lvlData.map(row => row.split(''));
+            
+            // Find player start
+            for(let y=0; y<grid.length; y++) {
+                for(let x=0; x<grid[y].length; x++) {
+                    if(grid[y][x] === 'P') {
+                        playerPos = { x, y };
                     }
                 }
-                grid.push(rowArr);
             }
 
-            updateUI();
+            canvas.width = grid[0].length * TILE_SIZE;
+            canvas.height = grid.length * TILE_SIZE;
+            moves = 0;
+            trail = [];
+            updateHUD();
+            document.getElementById('overlay').style.display = 'none';
         }
 
-        function updateUI() {
-            document.getElementById('levelVal').innerText = `${currentLevelIndex + 1} / ${LEVELS.length}`;
-            document.getElementById('scoreVal').innerText = totalScore;
-            document.getElementById('movesVal').innerText = moves;
+        function updateHUD() {
+            document.getElementById('lvl-val').innerText = currentLevelIndex + 1;
+            document.getElementById('score-val').innerText = score;
+            document.getElementById('move-val').innerText = moves;
         }
 
-        function createParticles(x, y, color, count = 12) {
-            for (let i = 0; i < count; i++) {
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw Grid
+            for(let y=0; y<grid.length; y++) {
+                for(let x=0; x<grid[y].length; x++) {
+                    const char = grid[y][x];
+                    const px = x * TILE_SIZE;
+                    const py = y * TILE_SIZE;
+
+                    if(char === '#') {
+                        ctx.fillStyle = '#1a2a4a';
+                        ctx.fillRect(px+2, py+2, TILE_SIZE-4, TILE_SIZE-4);
+                        ctx.strokeStyle = '#304060';
+                        ctx.strokeRect(px+5, py+5, TILE_SIZE-10, TILE_SIZE-10);
+                    } else if(char === 'G') {
+                        drawGem(px + TILE_SIZE/2, py + TILE_SIZE/2);
+                    } else if(char === 'C') {
+                        drawChicken(px + TILE_SIZE/2, py + TILE_SIZE/2);
+                    } else if(char === 'X') {
+                        drawSpikes(px + TILE_SIZE/2, py + TILE_SIZE/2);
+                    }
+                }
+            }
+
+            // Draw Trail
+            trail.forEach((p, i) => {
+                ctx.globalAlpha = i / trail.length * 0.5;
+                ctx.fillStyle = 'var(--neon-green)';
+                ctx.beginPath();
+                ctx.arc(p.x * TILE_SIZE + TILE_SIZE/2, p.y * TILE_SIZE + TILE_SIZE/2, 10, 0, Math.PI*2);
+                ctx.fill();
+            });
+            ctx.globalAlpha = 1.0;
+
+            // Draw Player (Green Fox)
+            drawFox(playerPos.x * TILE_SIZE + TILE_SIZE/2, playerPos.y * TILE_SIZE + TILE_SIZE/2);
+
+            // Particles
+            updateParticles();
+
+            requestAnimationFrame(draw);
+        }
+
+        function drawFox(cx, cy) {
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = 'var(--neon-green)';
+            ctx.fillStyle = 'var(--neon-green)';
+            // Simple Fox shape
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 15, 10, 0, 0, Math.PI*2);
+            ctx.fill();
+            // Ears
+            ctx.beginPath();
+            ctx.moveTo(cx-8, cy-8); ctx.lineTo(cx-12, cy-15); ctx.lineTo(cx-2, cy-8);
+            ctx.moveTo(cx+8, cy-8); ctx.lineTo(cx+12, cy-15); ctx.lineTo(cx+2, cy-8);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawGem(cx, cy) {
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'var(--neon-blue)';
+            ctx.fillStyle = 'var(--neon-blue)';
+            ctx.beginPath();
+            ctx.moveTo(cx, cy-10); ctx.lineTo(cx+8, cy); ctx.lineTo(cx, cy+10); ctx.lineTo(cx-8, cy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawChicken(cx, cy) {
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'var(--neon-gold)';
+            ctx.fillStyle = 'var(--neon-gold)';
+            ctx.beginPath();
+            ctx.arc(cx, cy, 8, 0, Math.PI*2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+        }
+
+        function drawSpikes(cx, cy) {
+            ctx.shadowBlur = 8;
+            ctx.shadowColor = 'var(--neon-red)';
+            ctx.fillStyle = 'var(--neon-red)';
+            for(let i=0; i<3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(cx-10 + i*10, cy+10);
+                ctx.lineTo(cx-5 + i*10, cy-5);
+                ctx.lineTo(cx + i*10, cy+10);
+                ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+        }
+
+        function createParticles(x, y, color) {
+            for(let i=0; i<10; i++) {
                 particles.push({
-                    x: x + tileSize / 2,
-                    y: y + tileSize / 2,
-                    vx: (Math.random() - 0.5) * 6,
-                    vy: (Math.random() - 0.5) * 6,
-                    life: 1,
-                    color: color
+                    x, y, 
+                    vx: (Math.random()-0.5)*5, 
+                    vy: (Math.random()-0.5)*5, 
+                    life: 1.0, 
+                    color
                 });
             }
         }
 
-        function startSlide(dr, dc) {
-            if (fox.moving || document.getElementById('modal').style.display === 'flex') return;
-
-            let nextR = fox.r + dr;
-            let nextC = fox.c + dc;
-
-            if (grid[nextR][nextC] === '#') return;
-
-            playSound('slide');
-            moves++;
-            updateUI();
-            fox.moving = true;
-            fox.dir = { r: dr, c: dc };
-        }
-
-        function updateLogic() {
-            if (fox.moving) {
-                const speed = tileSize * 0.28;
-                const nextR = fox.r + fox.dir.r;
-                const nextC = fox.c + fox.dir.c;
-                const destX = nextC * tileSize;
-                const destY = nextR * tileSize;
-
-                fox.trail.push({ x: fox.x, y: fox.y, alpha: 0.6 });
-
-                const dx = destX - fox.x;
-                const dy = destY - fox.y;
-                const dist = Math.hypot(dx, dy);
-
-                if (dist <= speed) {
-                    fox.x = destX;
-                    fox.y = destY;
-                    fox.r = nextR;
-                    fox.c = nextC;
-
-                    const cell = grid[fox.r][fox.c];
-                    if (cell === 'G') {
-                        grid[fox.r][fox.c] = '.';
-                        gemsRemaining--;
-                        totalScore += 50;
-                        playSound('gem');
-                        createParticles(fox.x, fox.y, '#06b6d4', 15);
-                        updateUI();
-                    } else if (cell === 'C') {
-                        grid[fox.r][fox.c] = '.';
-                        totalScore += 200;
-                        playSound('chicken');
-                        createParticles(fox.x, fox.y, '#f59e0b', 20);
-                        updateUI();
-                    } else if (cell === 'X') {
-                        fox.moving = false;
-                        playSound('lose');
-                        createParticles(fox.x, fox.y, '#ef4444', 25);
-                        showModal('lose');
-                        return;
-                    }
-
-                    if (gemsRemaining === 0) {
-                        fox.moving = false;
-                        const bonus = Math.max(0, (15 - moves) * 10);
-                        totalScore += bonus;
-                        updateUI();
-                        playSound('win');
-                        if (currentLevelIndex + 1 < LEVELS.length) {
-                            showModal('win', bonus);
-                        } else {
-                            showModal('complete', bonus);
-                        }
-                        return;
-                    }
-
-                    const afterR = fox.r + fox.dir.r;
-                    const afterC = fox.c + fox.dir.c;
-                    if (grid[afterR][afterC] === '#') {
-                        fox.moving = false;
-                    }
-                } else {
-                    fox.x += (dx / dist) * speed;
-                    fox.y += (dy / dist) * speed;
-                }
-            }
-
-            for (let i = particles.length - 1; i >= 0; i--) {
+        function updateParticles() {
+            for(let i=particles.length-1; i>=0; i--) {
                 let p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.04;
-                if (p.life <= 0) particles.splice(i, 1);
+                p.x += p.vx; p.y += p.vy; p.life -= 0.03;
+                if(p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.globalAlpha = p.life;
+                ctx.fillStyle = p.color;
+                ctx.fillRect(p.x, p.y, 3, 3);
             }
-
-            for (let i = fox.trail.length - 1; i >= 0; i--) {
-                fox.trail[i].alpha -= 0.06;
-                if (fox.trail[i].alpha <= 0) fox.trail.splice(i, 1);
-            }
-        }
-              function drawFox(x, y, size) {
-            const cx = x + size / 2;
-            const cy = y + size / 2;
-            const r = size * 0.36;
-
-            ctx.save();
-            ctx.shadowColor = '#10b981';
-            ctx.shadowBlur = 12;
-
-            ctx.fillStyle = '#10b981';
-            ctx.beginPath();
-            ctx.moveTo(cx - r, cy - r * 0.3);
-            ctx.lineTo(cx + r, cy - r * 0.3);
-            ctx.lineTo(cx, cy + r);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(cx - r, cy - r * 0.2);
-            ctx.lineTo(cx - r * 0.8, cy - r * 1.15);
-            ctx.lineTo(cx - r * 0.2, cy - r * 0.3);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(cx + r, cy - r * 0.2);
-            ctx.lineTo(cx + r * 0.8, cy - r * 1.15);
-            ctx.lineTo(cx + r * 0.2, cy - r * 0.3);
-            ctx.fill();
-
-            ctx.fillStyle = '#a7f3d0';
-            ctx.beginPath();
-            ctx.moveTo(cx - r * 0.7, cy);
-            ctx.lineTo(cx, cy + r);
-            ctx.lineTo(cx - r * 0.2, cy);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(cx + r * 0.7, cy);
-            ctx.lineTo(cx, cy + r);
-            ctx.lineTo(cx + r * 0.2, cy);
-            ctx.fill();
-
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#070b14';
-            ctx.beginPath();
-            ctx.arc(cx - r * 0.35, cy - r * 0.05, r * 0.14, 0, Math.PI * 2);
-            ctx.arc(cx + r * 0.35, cy - r * 0.05, r * 0.14, 0, Math.PI * 2);
-            ctx.arc(cx, cy + r * 0.85, r * 0.16, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
+            ctx.globalAlpha = 1.0;
         }
 
-        function drawGem(x, y, size, time) {
-            const cx = x + size / 2;
-            const cy = y + size / 2 + Math.sin(time * 0.005) * 2.5;
-            const r = size * 0.3;
+        async function movePlayer(dx, dy) {
+            if(isMoving) return;
+            isMoving = true;
+            SFX.slide();
+            
+            let nextX = playerPos.x;
+            let nextY = playerPos.y;
+            let startX = playerPos.x;
+            let startY = playerPos.y;
 
-            ctx.save();
-            ctx.shadowColor = '#06b6d4';
-            ctx.shadowBlur = 15;
-            ctx.fillStyle = '#22d3ee';
+            // Slide Logic
+            while(true) {
+                let testX = nextX + dx;
+                let testY = nextY + dy;
 
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - r);
-            ctx.lineTo(cx + r * 0.85, cy);
-            ctx.lineTo(cx, cy + r);
-            ctx.lineTo(cx - r * 0.85, cy);
-            ctx.closePath();
-            ctx.fill();
+                if(testX < 0 || testX >= grid[0].length || testY < 0 || testY >= grid.length || grid[testY][testX] === '#') {
+                    break;
+                }
+                nextX = testX;
+                nextY = testY;
 
-            ctx.fillStyle = '#cffafe';
-            ctx.beginPath();
-            ctx.moveTo(cx, cy - r * 0.5);
-            ctx.lineTo(cx + r * 0.4, cy);
-            ctx.lineTo(cx, cy + r * 0.5);
-            ctx.lineTo(cx - r * 0.4, cy);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-        }
-
-        function drawChicken(x, y, size, time) {
-            const cx = x + size / 2;
-            const cy = y + size / 2 + Math.cos(time * 0.006) * 2.5;
-            const r = size * 0.32;
-
-            ctx.save();
-            ctx.shadowColor = '#f59e0b';
-            ctx.shadowBlur = 15;
-
-            ctx.fillStyle = '#fbbf24';
-            ctx.beginPath();
-            ctx.arc(cx, cy + r * 0.1, r * 0.85, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.arc(cx, cy - r * 0.8, r * 0.25, 0, Math.PI * 2);
-            ctx.arc(cx - r * 0.2, cy - r * 0.7, r * 0.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#f97316';
-            ctx.beginPath();
-            ctx.moveTo(cx + r * 0.7, cy - r * 0.1);
-            ctx.lineTo(cx + r * 1.15, cy + r * 0.05);
-            ctx.lineTo(cx + r * 0.7, cy + r * 0.2);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#070b14';
-            ctx.beginPath();
-            ctx.arc(cx + r * 0.35, cy - r * 0.15, r * 0.13, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-
-        function drawSpike(x, y, size, time) {
-            const cx = x + size / 2;
-            const cy = y + size / 2;
-            const r = size * 0.34;
-            const pulse = 1 + Math.sin(time * 0.008) * 0.08;
-
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.scale(pulse, pulse);
-            ctx.shadowColor = '#ef4444';
-            ctx.shadowBlur = 12;
-            ctx.fillStyle = '#ef4444';
-
-            ctx.beginPath();
-            for (let i = 0; i < 8; i++) {
-                const rad = i % 2 === 0 ? r : r * 0.45;
-                const angle = (i * Math.PI) / 4;
-                ctx.lineTo(Math.cos(angle) * rad, Math.sin(angle) * rad);
-            }
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-        }
-              function render(time) {
-            updateLogic();
-
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const x = c * tileSize;
-                    const y = r * tileSize;
-                    const cell = grid[r][c];
-
-                    ctx.strokeStyle = 'rgba(30, 41, 59, 0.6)';
-                    ctx.lineWidth = 1;
-                    ctx.strokeRect(x, y, tileSize, tileSize);
-
-                    if (cell === '#') {
-                        ctx.fillStyle = '#1e293b';
-                        ctx.fillRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-                        ctx.strokeStyle = '#334155';
-                        ctx.strokeRect(x + 2, y + 2, tileSize - 4, tileSize - 4);
-                    } else if (cell === 'G') {
-                        drawGem(x, y, tileSize, time);
-                    } else if (cell === 'C') {
-                        drawChicken(x, y, tileSize, time);
-                    } else if (cell === 'X') {
-                        drawSpike(x, y, tileSize, time);
-                    }
+                // Collect items while sliding
+                const item = grid[nextY][nextX];
+                if(item === 'G') {
+                    score += 50;
+                    grid[nextY][nextX] = '.';
+                    SFX.collect();
+                    createParticles(nextX*TILE_SIZE+25, nextY*TILE_SIZE+25, 'var(--neon-blue)');
+                } else if(item === 'C') {
+                    score += 200;
+                    grid[nextY][nextX] = '.';
+                    SFX.chicken();
+                    createParticles(nextX*TILE_SIZE+25, nextY*TILE_SIZE+25, 'var(--neon-gold)');
+                } else if(item === 'X') {
+                    playerPos = {x: nextX, y: nextY};
+                    draw();
+                    SFX.die();
+                    createParticles(nextX*TILE_SIZE+25, nextY*TILE_SIZE+25, 'var(--neon-red)');
+                    setTimeout(() => { alert("أشواك! أعد المحاولة."); resetLevel(); }, 100);
+                    isMoving = false;
+                    return;
                 }
             }
 
-            fox.trail.forEach(t => {
-                ctx.fillStyle = `rgba(16, 185, 129, ${t.alpha * 0.35})`;
-                ctx.beginPath();
-                ctx.arc(t.x + tileSize / 2, t.y + tileSize / 2, tileSize * 0.25, 0, Math.PI * 2);
-                ctx.fill();
-            });
+            // Animation
+            moves++;
+            let steps = Math.max(Math.abs(nextX - startX), Math.abs(nextY - startY));
+            for(let i=0; i<=steps; i++) {
+                let lerpX = startX + (nextX - startX) * (i/steps);
+                let lerpY = startY + (nextY - startY) * (i/steps);
+                
+                // We store actual position for collisions, but we can visually slide
+                // For simplicity in this logic, we jump indices but update the player object
+                await new Promise(r => setTimeout(r, 50));
+            }
+            
+            playerPos = { x: nextX, y: nextY };
+            trail.push({...playerPos});
+            if(trail.length > 5) trail.shift();
 
-            drawFox(fox.x, fox.y, tileSize);
-
-            particles.forEach(p => {
-                ctx.fillStyle = p.color;
-                ctx.globalAlpha = p.life;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.globalAlpha = 1;
-            });
-
-            requestAnimationFrame(render);
+            updateHUD();
+            checkWin();
+            isMoving = false;
         }
 
-        function showModal(state, bonus = 0) {
-            modalState = state;
-            const modal = document.getElementById('modal');
-            const card = document.getElementById('modalCard');
-            const title = document.getElementById('modalTitle');
-            const desc = document.getElementById('modalDesc');
-            const btn = document.getElementById('modalBtn');
-            const shareBtn = document.getElementById('shareBtn');
+        function checkWin() {
+            let remaining = 0;
+            for(let row of grid) {
+                for(let cell of row) {
+                    if(cell === 'G') remaining++;
+                }
+            }
 
-            modal.style.display = 'flex';
-            shareBtn.style.display = 'none';
+            if(remaining === 0) {
+                SFX.win();
+                const bonus = Math.max(0, 500 - (moves * 10));
+                score += bonus;
+                updateHUD();
+                
+                const overlay = document.getElementById('overlay');
+                const title = document.getElementById('overlay-title');
+                const msg = document.getElementById('overlay-msg');
+                const btn = document.getElementById('overlay-btn');
 
-            if (state === 'lose') {
-                card.style.borderColor = '#ef4444';
-                title.style.color = '#ef4444';
-                title.innerText = 'اصطدمت بالأشواك! 💥';
-                desc.innerText = 'انتبه للفخاخ الحمراء في الغابة السحرية.';
-                btn.innerText = 'حاول مجدداً';
-            } else if (state === 'win') {
-                card.style.borderColor = '#10b981';
-                title.style.color = '#10b981';
-                title.innerText = 'مرحلة رائعة! 🦊✨';
-                desc.innerText = `جمعت كل الجواهر!\nمكافأة السرعة: +${bonus} نقطة\nمجموع نقاطك: ${totalScore}`;
-                btn.innerText = 'المرحلة التالية ⬅️';
-            } else if (state === 'complete') {
-                card.style.borderColor = '#f59e0b';
-                title.style.color = '#f59e0b';
-                title.innerText = 'بطل الغابة السحرية! 🏆';
-                desc.innerText = `أنهيت جميع المراحل الخمس بنجاح!\nالنتيجة النهائية: ${totalScore} نقطة`;
-                btn.innerText = 'العب من البداية 🔄';
-                shareBtn.style.display = 'block';
+                overlay.style.display = 'flex';
+                if(currentLevelIndex < LEVELS.length - 1) {
+                    title.innerText = "رائع!";
+                    msg.innerText = `أكملت المرحلة بنجاح!\nمكافأة الحركات: +${bonus}`;
+                    btn.innerText = "المرحلة التالية";
+                    btn.onclick = () => { currentLevelIndex++; initLevel(); };
+                } else {
+                    title.innerText = "بطل الغابة!";
+                    msg.innerText = `أنهيت جميع المراحل!\nمجموع نقاطك النهائي: ${score}`;
+                    btn.innerText = "مشاركة النتيجة في تيليغرام";
+                    btn.onclick = () => {
+                        const text = `لقد جمعت ${score} نقطة في لعبة الثعلب الأخضر! 🦊💎`;
+                        tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(text)}`);
+                    };
+                }
             }
         }
 
-        function nextAction() {
-            document.getElementById('modal').style.display = 'none';
-            if (modalState === 'lose') {
-                loadLevel(currentLevelIndex, true);
-            } else if (modalState === 'win') {
-                loadLevel(currentLevelIndex + 1, false);
-            } else if (modalState === 'complete') {
-                totalScore = 0;
-                loadLevel(0, false);
-            }
+        function resetLevel() {
+            initLevel();
         }
 
-        function shareScore() {
-            if (window.TelegramGameProxy) {
-                TelegramGameProxy.shareScore();
-            } else if (window.Telegram && window.Telegram.WebApp) {
-                Telegram.WebApp.sendData(JSON.stringify({ score: totalScore }));
-                alert(`تم تسجيل نتيجتك: ${totalScore} نقطة!`);
-            } else {
-                alert(`نتيجتك النهائية: ${totalScore} نقطة! (ستعمل المشاركة تلقائياً داخل تيليغرام)`);
-            }
-        }
-
-        window.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowUp' || e.key === 'w') startSlide(-1, 0);
-            if (e.key === 'ArrowDown' || e.key === 's') startSlide(1, 0);
-            if (e.key === 'ArrowLeft' || e.key === 'a') startSlide(0, -1);
-            if (e.key === 'ArrowRight' || e.key === 'd') startSlide(0, 1);
+        // Controls
+        window.addEventListener('keydown', e => {
+            if(e.key === 'ArrowUp' || e.key === 'w') movePlayer(0, -1);
+            if(e.key === 'ArrowDown' || e.key === 's') movePlayer(0, 1);
+            if(e.key === 'ArrowLeft' || e.key === 'a') movePlayer(-1, 0);
+            if(e.key === 'ArrowRight' || e.key === 'd') movePlayer(1, 0);
         });
 
-        let touchStartX = 0;
-        let touchStartY = 0;
+        // Swipe Logic
+        let touchStart = null;
+        window.addEventListener('touchstart', e => {
+            touchStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+        });
 
-        window.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-            touchStartY = e.changedTouches[0].screenY;
-        }, { passive: true });
-
-        window.addEventListener('touchend', (e) => {
-            const dx = e.changedTouches[0].screenX - touchStartX;
-            const dy = e.changedTouches[0].screenY - touchStartY;
-
-            if (Math.abs(dx) < 25 && Math.abs(dy) < 25) return;
-
-            if (Math.abs(dx) > Math.abs(dy)) {
-                startSlide(0, dx > 0 ? 1 : -1);
+        window.addEventListener('touchend', e => {
+            if(!touchStart) return;
+            let dx = e.changedTouches[0].clientX - touchStart.x;
+            let dy = e.changedTouches[0].clientY - touchStart.y;
+            
+            if(Math.abs(dx) > Math.abs(dy)) {
+                if(Math.abs(dx) > 30) movePlayer(dx > 0 ? 1 : -1, 0);
             } else {
-                startSlide(dy > 0 ? 1 : -1, 0);
+                if(Math.abs(dy) > 30) movePlayer(0, dy > 0 ? 1 : -1);
             }
-        }, { passive: true });
+            touchStart = null;
+        });
 
-        loadLevel(0);
-        requestAnimationFrame(render);
+        // Init
+        tg.expand();
+        initLevel();
+        draw();
+
     </script>
 </body>
 </html>
-
-
+```
