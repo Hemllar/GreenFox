@@ -2,26 +2,33 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Green Fox: Gem Collector</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Green Fox Music: Gem Collector</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#070b14;color:#e6fff5;font-family:Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none}
-body{background:linear-gradient(rgba(7,11,20,.80),rgba(7,11,20,.92)),url('bg.jpg') center/cover no-repeat fixed}
+html,body{height:100%;background:#070b14;color:#e6fff5;font-family:Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(7,11,20,.80),rgba(7,11,20,.80)),url('bg.jpg') center/cover no-repeat}
+.app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));overflow:auto}
+.brand{text-align:center}
+.brand h1{font-size:22px;letter-spacing:.5px;color:#39ff88;text-shadow:0 0 12px rgba(57,255,136,.45)}
+.brand span{font-size:13px;color:#94a3b8}
 .hud{width:100%;max-width:460px;display:flex;justify-content:space-around;background:#0b1222;border:1px solid #1e3550;border-radius:14px;padding:10px 6px;box-shadow:0 0 14px rgba(57,255,136,.12)}
 .hud div{text-align:center;font-size:13px;color:#94a3b8}
-.hud b{display:block;font-size:20px;color:#39ff88;margin-top:2px;direction:ltr}
+.hud b{display:block;font-size:20px;color:#39ff88;margin-top:2px;direction:ltr;unicode-bidi:isolate}
 .hud .score b{color:#fbbf24}
 #boardWrap{position:relative;width:100%;max-width:460px;display:flex;justify-content:center}
-#board{display:block;border-radius:14px;background:rgba(10,16,32,.55);box-shadow:0 0 18px rgba(57,255,136,.10)}
+#board{display:block;border-radius:14px;touch-action:none}
 .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-button{font-family:inherit;font-size:14px;color:#e6fff5;background:#0d1526;border:1px solid #39ff88;border-radius:10px;padding:9px 14px;cursor:pointer}
+button{font-family:inherit;font-size:14px;color:#e6fff5;background:#0d1526;border:1px solid #39ff88;border-radius:10px;padding:9px 14px;cursor:pointer;min-height:40px}
 button:active{transform:scale(.96)}
 button.danger{border-color:#ff3b5c;color:#ffb3bf}
 button.lang{border-color:#38bdf8;padding:7px 12px}
 button.lang.active{background:#38bdf8;color:#04121c}
-.hint{font-size:12px;color:#64748b;text-align:center}
+button.social{border-color:#fbbf24;color:#fde68a}
+button.music-on{border-color:#a855f7;color:#e9d5ff}
+.hint{font-size:12px;color:#64748b;text-align:center;max-width:460px}
 #overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,11,20,.9);border-radius:14px;text-align:center;padding:18px}
 #overlay.show{display:flex}
 #overlay h2{color:#fbbf24;text-shadow:0 0 10px #fbbf24}
@@ -30,6 +37,12 @@ button.lang.active{background:#38bdf8;color:#04121c}
 </style>
 </head>
 <body>
+<div class="app">
+
+<div class="brand">
+  <h1>Green Fox Music</h1>
+  <span data-t="subtitle"></span>
+</div>
 
 <div class="hud">
   <div><span data-t="level"></span><b id="hLevel">1 / 50</b></div>
@@ -54,6 +67,13 @@ button.lang.active{background:#38bdf8;color:#04121c}
   <button id="restartBtn" class="danger"></button>
   <button id="muteBtn"></button>
 </div>
+
+<div class="controls">
+  <button id="ytBtn" class="social"></button>
+  <button id="tgBtn" class="social"></button>
+  <button id="musicBtn" class="music-on"></button>
+</div>
+
 <div class="controls">
   <button class="lang" data-lang="ar">AR</button>
   <button class="lang" data-lang="en">EN</button>
@@ -61,39 +81,55 @@ button.lang.active{background:#38bdf8;color:#04121c}
 </div>
 <div class="hint" data-t="hint"></div>
 
+</div>
+
 <script>
 // ===== الترجمات =====
 const I18N = {
   ar: {
+    subtitle:'جامع الجواهر',
     level:'المرحلة', score:'النقاط', moves:'الحركات', restart:'إعادة المرحلة',
     sound:'كتم الصوت', mute:'تشغيل الصوت',
+    musicOn:'تشغيل الموسيقى', musicOff:'إيقاف الموسيقى',
+    youtube:'قناة يوتيوب', telegram:'قناة تيليغرام',
     hint:'اسحب بإصبعك للتحريك، أو استخدم الأسهم / WASD على الكمبيوتر',
     next:'المرحلة التالية', share:'مشاركة النتيجة في تيليغرام', replay:'إعادة اللعب من البداية',
     well:'أحسنت!', done:'انتهت اللعبة!', lvlPts:'نقاط المرحلة', bonus:'مكافأة الحركات',
     total:'المجموع', par:'الحد المثالي للحركات', moveWord:'حركة',
-    shareText:'حصلت على {p} نقطة في الثعلب الأخضر: جامع الجواهر!'
+    shareText:'حصلت على {p} نقطة في Green Fox Music: جامع الجواهر!'
   },
   en: {
+    subtitle:'Gem Collector',
     level:'Level', score:'Score', moves:'Moves', restart:'Restart level',
     sound:'Mute', mute:'Sound on',
+    musicOn:'Music on', musicOff:'Music off',
+    youtube:'YouTube', telegram:'Telegram',
     hint:'Swipe to move, or use arrow keys / WASD on a computer',
     next:'Next level', share:'Share result on Telegram', replay:'Play again from start',
     well:'Well done!', done:'Game complete!', lvlPts:'Level points', bonus:'Move bonus',
     total:'Total', par:'Optimal moves', moveWord:'moves',
-    shareText:'I scored {p} points in Green Fox: Gem Collector!'
+    shareText:'I scored {p} points in Green Fox Music: Gem Collector!'
   },
   ru: {
+    subtitle:'Сборщик самоцветов',
     level:'Уровень', score:'Очки', moves:'Ходы', restart:'Начать уровень заново',
     sound:'Выключить звук', mute:'Включить звук',
+    musicOn:'Музыка вкл.', musicOff:'Музыка выкл.',
+    youtube:'YouTube', telegram:'Telegram',
     hint:'Свайпайте, чтобы двигаться, или используйте стрелки / WASD на компьютере',
     next:'Следующий уровень', share:'Поделиться в Telegram', replay:'Играть заново с начала',
     well:'Отлично!', done:'Игра пройдена!', lvlPts:'Очки за уровень', bonus:'Бонус за ходы',
     total:'Всего', par:'Оптимальные ходы', moveWord:'ходов',
-    shareText:'Я набрал {p} очков в Green Fox: Gem Collector!'
+    shareText:'Я набрал {p} очков в Green Fox Music: Gem Collector!'
   }
 };
 let lang = 'ar';
 const T = k => I18N[lang][k];
+
+// ===== الروابط والموسيقى =====
+const YT_URL = 'https://www.youtube.com/@GreenFoxMusic';
+const TG_URL = 'https://t.me/GreenFoxMusic';
+const MUSIC_TRACKS = ['music/east-and-west.m4a', 'music/moonlight.m4a', 'music/green-fox-march.m4a'];
 
 // ===== الحالة =====
 const LEVEL_COUNT = 50;
@@ -113,6 +149,33 @@ let busy = false, over = false, muted = false;
 let trail = [], parts = [];
 let cell = 40, dpr = window.devicePixelRatio || 1;
 let overlayData = null;
+
+// ===== الموسيقى =====
+const music = new Audio();
+music.loop = true;
+music.volume = 0.35;
+music.preload = 'auto';
+let musicOn = true, musicIdx = -1;
+
+function syncMusic() {
+  const idx = Math.floor(lvl / 10) % MUSIC_TRACKS.length;
+  if (idx !== musicIdx) {
+    musicIdx = idx;
+    music.src = MUSIC_TRACKS[idx];
+    music.load();
+  }
+  if (musicOn) playMusic();
+}
+function playMusic() {
+  const p = music.play();
+  if (p && p.catch) p.catch(() => {});
+}
+function toggleMusic() {
+  musicOn = !musicOn;
+  if (musicOn) playMusic(); else music.pause();
+  try { localStorage.setItem('gfMusic', musicOn ? '1' : '0'); } catch (e) {}
+  applyLang();
+}
 
 // ===== الصوت =====
 let AC = null;
@@ -277,6 +340,7 @@ function loadLevel(i) {
   fx = px; fy = py;
   hideOverlay();
   resize(); hud();
+  syncMusic();
 }
 
 async function slide(dx, dy) {
@@ -341,7 +405,7 @@ function renderOverlay() {
     document.getElementById('oTitle').textContent = T('well');
     document.getElementById('oText').textContent =
       T('lvlPts') + ': ' + o.levelPts + '\n' +
-      T('bonus') + ': ' + (o.bonus) + '\n' +
+      T('bonus') + ': ' + o.bonus + '\n' +
       T('total') + ': ' + total + '\n' +
       T('par') + ': ' + o.par + ' ' + T('moveWord');
     nextBtn.classList.remove('hidden');
@@ -355,16 +419,20 @@ function renderOverlay() {
 function showOverlay() { document.getElementById('overlay').classList.add('show'); }
 function hideOverlay() { document.getElementById('overlay').classList.remove('show'); overlayData = null; }
 
+function openLink(url) {
+  if (tg && url.startsWith('https://t.me/') && tg.openTelegramLink) tg.openTelegramLink(url);
+  else if (tg && tg.openLink) tg.openLink(url);
+  else window.open(url, '_blank');
+}
+
 function shareScore() {
   const text = T('shareText').replace('{p}', total);
-  const url = 'https://t.me/share/url?text=' + encodeURIComponent(text);
-  if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
-  else window.open(url, '_blank');
+  openLink('https://t.me/share/url?text=' + encodeURIComponent(text));
 }
 
 // ===== الرسم =====
 function resize() {
-  const maxW = Math.min(460, window.innerWidth - 24);
+  const maxW = Math.min(460, window.innerWidth - 32);
   cell = Math.floor(maxW / Math.max(cols, 1));
   if (cell > 56) cell = 56;
   if (cell < 24) cell = 24;
@@ -377,7 +445,7 @@ function resize() {
 
 function drawTile(x, y) {
   const X = x * cell, Y = y * cell, s = cell;
-  g.fillStyle = ((x + y) % 2) ? '#0d1526' : '#101a30';
+  g.fillStyle = ((x + y) % 2) ? 'rgba(16,26,48,.85)' : 'rgba(13,21,38,.85)';
   g.fillRect(X + 1, Y + 1, s - 2, s - 2);
   g.strokeStyle = 'rgba(56,189,248,.08)';
   g.strokeRect(X + 1.5, Y + 1.5, s - 3, s - 3);
@@ -391,7 +459,7 @@ function drawWall(x, y) {
   g.strokeRect(X + 3, Y + 3, s - 6, s - 6);
 }
 
-function drawGem(x, y, t) {
+function drawGem(x, y) {
   const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell, R = cell * 0.3;
   g.save();
   g.shadowColor = '#38bdf8'; g.shadowBlur = 14;
@@ -492,14 +560,13 @@ function drawParticles() {
 }
 
 function render(t) {
-  g.fillStyle = '#070b14';
-  g.fillRect(0, 0, cols * cell, rows * cell);
+  g.clearRect(0, 0, cols * cell, rows * cell);
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     if (board[y][x] === '#') drawWall(x, y); else drawTile(x, y);
   }
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
     const ch = board[y][x];
-    if (ch === 'G') drawGem(x, y, t);
+    if (ch === 'G') drawGem(x, y);
     else if (ch === 'C') drawChicken(x, y, t);
     else if (ch === 'X') drawSpike(x, y, t);
     else if (isPortal(ch)) drawPortal(x, y, t, ch);
@@ -522,6 +589,7 @@ let tStart = null;
 cv.addEventListener('touchstart', e => {
   const t = e.touches[0]; tStart = { x: t.clientX, y: t.clientY };
 }, { passive: true });
+cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
 cv.addEventListener('touchend', e => {
   if (!tStart) return;
   const t = e.changedTouches[0];
@@ -538,8 +606,12 @@ function applyLang() {
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T(el.dataset.t));
   document.getElementById('restartBtn').textContent = T('restart');
-  const muteBtn = document.getElementById('muteBtn');
-  muteBtn.textContent = muted ? T('mute') : T('sound');
+  document.getElementById('muteBtn').textContent = muted ? T('mute') : T('sound');
+  document.getElementById('ytBtn').textContent = T('youtube');
+  document.getElementById('tgBtn').textContent = T('telegram');
+  const musicBtn = document.getElementById('musicBtn');
+  musicBtn.textContent = musicOn ? T('musicOff') : T('musicOn');
+  musicBtn.classList.toggle('music-on', musicOn);
   document.querySelectorAll('button.lang').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
   renderOverlay();
   hud();
@@ -557,18 +629,28 @@ document.getElementById('muteBtn').addEventListener('click', () => {
   muted = !muted;
   applyLang();
 });
+document.getElementById('ytBtn').addEventListener('click', () => openLink(YT_URL));
+document.getElementById('tgBtn').addEventListener('click', () => openLink(TG_URL));
+document.getElementById('musicBtn').addEventListener('click', toggleMusic);
 document.getElementById('nextBtn').addEventListener('click', () => {
   if (lvl + 1 < LEVEL_COUNT) loadLevel(lvl + 1);
 });
 document.getElementById('replayBtn').addEventListener('click', () => { total = 0; loadLevel(0); });
 document.getElementById('shareBtn').addEventListener('click', shareScore);
 
+// iPad وأجهزة اللمس: تشغيل الموسيقى بعد أول تفاعل للمستخدم
+document.addEventListener('pointerdown', () => { if (musicOn) playMusic(); });
+
 // ===== التشغيل =====
 (function init() {
   if (tg) { tg.ready(); tg.expand(); }
-  let saved = 'ar';
-  try { saved = localStorage.getItem('gfLang') || 'ar'; } catch (e) {}
-  lang = I18N[saved] ? saved : 'ar';
+  let savedLang = 'ar', savedMusic = '1';
+  try {
+    savedLang = localStorage.getItem('gfLang') || 'ar';
+    savedMusic = localStorage.getItem('gfMusic') || '1';
+  } catch (e) {}
+  lang = I18N[savedLang] ? savedLang : 'ar';
+  musicOn = savedMusic !== '0';
   applyLang();
   loadLevel(0);
   window.addEventListener('resize', resize);
