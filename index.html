@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>الثعلب الأخضر: جامع الجواهر</title>
+<title>Green Fox: Gem Collector</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#070b14;color:#e6fff5;font-family:Tahoma,"Segoe UI",sans-serif;overflow:hidden;user-select:none}
+html,body{height:100%;background:#070b14;color:#e6fff5;font-family:Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none}
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:12px}
 .hud{width:100%;max-width:460px;display:flex;justify-content:space-around;background:#0b1222;border:1px solid #1e3550;border-radius:14px;padding:10px 6px;box-shadow:0 0 14px rgba(57,255,136,.12)}
 .hud div{text-align:center;font-size:13px;color:#94a3b8}
@@ -18,21 +18,23 @@ body{display:flex;flex-direction:column;align-items:center;justify-content:cente
 .controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 button{font-family:inherit;font-size:14px;color:#e6fff5;background:#0d1526;border:1px solid #39ff88;border-radius:10px;padding:9px 14px;cursor:pointer}
 button:active{transform:scale(.96)}
-.danger{border-color:#ff3b5c;color:#ffb3bf}
-.hint{font-size:12px;color:#64748b}
-#overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,11,20,.85);border-radius:14px;text-align:center;padding:18px}
+button.danger{border-color:#ff3b5c;color:#ffb3bf}
+button.lang{border-color:#38bdf8;padding:7px 12px}
+button.lang.active{background:#38bdf8;color:#04121c}
+.hint{font-size:12px;color:#64748b;text-align:center}
+#overlay{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,11,20,.88);border-radius:14px;text-align:center;padding:18px}
 #overlay.show{display:flex}
 #overlay h2{color:#fbbf24;text-shadow:0 0 10px #fbbf24}
-#overlay p{color:#cbd5e1;font-size:15px;line-height:1.8}
+#overlay p{color:#cbd5e1;font-size:15px;line-height:1.8;white-space:pre-line}
 .hidden{display:none!important}
 </style>
 </head>
 <body>
 
 <div class="hud">
-  <div>المرحلة<b id="hLevel">1 / 5</b></div>
-  <div class="score">النقاط<b id="hScore">0</b></div>
-  <div>الحركات<b id="hMoves">0</b></div>
+  <div><span data-t="level"></span><b id="hLevel">1 / 50</b></div>
+  <div class="score"><span data-t="score"></span><b id="hScore">0</b></div>
+  <div><span data-t="moves"></span><b id="hMoves">0</b></div>
 </div>
 
 <div id="boardWrap">
@@ -41,79 +43,74 @@ button:active{transform:scale(.96)}
     <h2 id="oTitle"></h2>
     <p id="oText"></p>
     <div class="controls">
-      <button id="nextBtn">المرحلة التالية</button>
-      <button id="shareBtn" class="hidden">مشاركة النتيجة في تيليغرام</button>
-      <button id="replayBtn">إعادة اللعب من البداية</button>
+      <button id="nextBtn"></button>
+      <button id="shareBtn" class="hidden"></button>
+      <button id="replayBtn"></button>
     </div>
   </div>
 </div>
 
 <div class="controls">
-  <button id="restartBtn" class="danger">إعادة المرحلة</button>
-  <button id="muteBtn">تشغيل الصوت</button>
+  <button id="restartBtn" class="danger"></button>
+  <button id="muteBtn"></button>
 </div>
-<div class="hint">اسحب بإصبعك للتحريك، أو استخدم الأسهم / WASD على الكمبيوتر</div>
+<div class="controls">
+  <button class="lang" data-lang="ar">AR</button>
+  <button class="lang" data-lang="en">EN</button>
+  <button class="lang" data-lang="ru">RU</button>
+</div>
+<div class="hint" data-t="hint"></div>
 
 <script>
-// ===== المراحل: # جدار | . فارغ | P الثعلب | G جوهرة | C دجاجة | X شوك =====
-// par = أقل عدد حركات مرجعي للمكافأة
-const LEVELS = [
-  { par: 2, map: [
-    "#######",
-    "#P....#",
-    "#.###.#",
-    "#G...G#",
-    "#######"
-  ]},
-  { par: 3, map: [
-    "#######",
-    "#P..X.#",
-    "#.#...#",
-    "#...#G#",
-    "#G#...#",
-    "#..C..#",
-    "#######"
-  ]},
-  { par: 4, map: [
-    "#######",
-    "#P..X.#",
-    "#.###.#",
-    "#..G..#",
-    "###.#.#",
-    "#C..G.#",
-    "#######"
-  ]},
-  { par: 3, map: [
-    "#######",
-    "#P....#",
-    "#.###.#",
-    "#G.X.G#",
-    "#.#.#.#",
-    "#...C.#",
-    "#######"
-  ]},
-  { par: 3, map: [
-    "#########",
-    "#P..X..G#",
-    "#.#.#.#.#",
-    "#.......#",
-    "#.#.#.#.#",
-    "#G.....C#",
-    "#########"
-  ]}
-];
+// ===== الترجمات =====
+const I18N = {
+  ar: {
+    level:'المرحلة', score:'النقاط', moves:'الحركات', restart:'إعادة المرحلة',
+    sound:'تشغيل الصوت', mute:'كتم الصوت',
+    hint:'اسحب بإصبعك للتحريك، أو استخدم الأسهم / WASD على الكمبيوتر',
+    next:'المرحلة التالية', share:'مشاركة النتيجة في تيليغرام', replay:'إعادة اللعب من البداية',
+    well:'أحسنت!', done:'انتهت اللعبة!', lvlPts:'نقاط المرحلة', bonus:'مكافأة الحركات',
+    total:'المجموع', pts:'نقطة', par:'الحد المثالي للحركات', shareText:'حصلت على {p} نقطة في الثعلب الأخضر: جامع الجواهر!'
+  },
+  en: {
+    level:'Level', score:'Score', moves:'Moves', restart:'Restart level',
+    sound:'Sound on', mute:'Mute',
+    hint:'Swipe to move, or use arrow keys / WASD on a computer',
+    next:'Next level', share:'Share result on Telegram', replay:'Play again from start',
+    well:'Well done!', done:'Game complete!', lvlPts:'Level points', bonus:'Move bonus',
+    total:'Total', pts:'points', par:'Optimal moves', shareText:'I scored {p} points in Green Fox: Gem Collector!'
+  },
+  ru: {
+    level:'Уровень', score:'Очки', moves:'Ходы', restart:'Начать уровень заново',
+    sound:'Включить звук', mute:'Выключить звук',
+    hint:'Свайпайте, чтобы двигаться, или используйте стрелки / WASD на компьютере',
+    next:'Следующий уровень', share:'Поделиться в Telegram', replay:'Играть заново с начала',
+    well:'Отлично!', done:'Игра пройдена!', lvlPts:'Очки за уровень', bonus:'Бонус за ходы',
+    total:'Всего', pts:'очков', par:'Оптимальные ходы', shareText:'Я набрал {p} очков в Green Fox: Gem Collector!'
+  }
+};
+let lang = 'ar';
+const T = k => I18N[lang][k];
 
 // ===== الحالة =====
+const LEVEL_COUNT = 50;
 const cv = document.getElementById('board');
 const g = cv.getContext('2d');
+const DIRS = [[0,-1],[0,1],[-1,0],[1,0]];
+const PORTAL_COLORS = ['#a855f7','#f472b6','#22d3ee'];
+const FALLBACK = { par: 2, map: ["#######","#P....#","#.###.#","#G...G#","#######"] };
+const LEVEL_CACHE = [];
+
 let lvl = 0, board = [], rows = 0, cols = 0;
 let px = 0, py = 0, fx = 0, fy = 0;
-let gems = 0, levelScore = 0, moves = 0, total = 0;
+let portalPos = {}, gemBit = [], gemTotal = 0, gemsLeft = 0, par = 0;
+let levelScore = 0, moves = 0, total = 0;
 let busy = false, over = false;
 let trail = [], parts = [];
-let cell = 40, ox = 0, oy = 0, dpr = window.devicePixelRatio || 1;
+let cell = 40, dpr = window.devicePixelRatio || 1;
+let overlayData = null;
 
-// ===== الصوت (Web Audio API) =====
+// ===== الصوت =====
 let AC = null, muted = true;
 function ctx() {
   if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
@@ -136,304 +133,175 @@ const SFX = {
   slide: () => tone(220, 0, 0.12, 'sawtooth', 0.03, 520),
   gem: () => { tone(880, 0, 0.15, 'triangle', 0.2); tone(1320, 0.08, 0.2, 'triangle', 0.2); },
   chicken: () => [660, 784, 988].forEach((f, i) => tone(f, i * 0.07, 0.18, 'square', 0.07)),
+  portal: () => { tone(400, 0, 0.3, 'sine', 0.15, 1200); },
   lose: () => tone(300, 0, 0.4, 'sawtooth', 0.15, 80),
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.12, 0.3, 'triangle', 0.2))
 };
 
-// ===== المساعدات =====
+// ===== أدوات الشبكة =====
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const free = (x, y) => x >= 0 && y >= 0 && y < rows && x < cols && board[y][x] !== '#';
+const isPortal = ch => ch >= '1' && ch <= '6';
+const partnerOf = ch => (+ch) % 2 === 1 ? String(+ch + 1) : String(+ch - 1);
 
+function setBoard(map) {
+  board = map.map(r => r.split(''));
+  rows = board.length; cols = board[0].length;
+  portalPos = {}; gemBit = []; gemTotal = 0;
+  for (let r = 0; r < rows; r++) {
+    gemBit[r] = [];
+    for (let c = 0; c < cols; c++) {
+      const ch = board[r][c];
+      gemBit[r][c] = -1;
+      if (ch === 'P') { px = fx = c; py = fy = r; board[r][c] = '.'; }
+      if (ch === 'G') gemBit[r][c] = gemTotal++;
+      if (isPortal(ch)) portalPos[ch] = [c, r];
+    }
+  }
+}
+
+// يحاكي انزلاقاً واحداً ويعيد المسار (يشمل البوابات)
+function trace(x, y, dx, dy) {
+  if (!free(x + dx, y + dy)) return null;
+  const path = []; let dead = false;
+  while (true) {
+    const nx = x + dx, ny = y + dy;
+    if (!free(nx, ny)) break;
+    x = nx; y = ny;
+    const ch = board[y][x];
+    path.push({ x, y, ch });
+    if (ch === 'X') { dead = true; break; }
+    if (isPortal(ch)) {
+      const p = portalPos[partnerOf(ch)];
+      x = p[0]; y = p[1];
+      path.push({ x, y, ch: '.' });
+    }
+  }
+  return { path, dead, x, y };
+}
+
+// BFS: يعيد الحد الأدنى للحركات أو -1 إن كانت المرحلة غير قابلة للحل
+function solve() {
+  const full = (1 << gemTotal) - 1;
+  const seen = new Set();
+  const q = [[px, py, 0, 0]];
+  seen.add((py * cols + px) * (1 << gemTotal));
+  for (let qi = 0; qi < q.length; qi++) {
+    const [x, y, m, d] = q[qi];
+    if (m === full) return d;
+    for (const [dx, dy] of DIRS) {
+      const r = trace(x, y, dx, dy);
+      if (!r || r.dead) continue;
+      let nm = m;
+      for (const s of r.path) if (s.ch === 'G') nm |= 1 << gemBit[s.y][s.x];
+      const key = (r.y * cols + r.x) * (1 << gemTotal) + nm;
+      if (!seen.has(key)) { seen.add(key); q.push([r.x, r.y, nm, d + 1]); }
+    }
+  }
+  return -1;
+}
+
+// توليد مرحلة عشوائية وفق درجة الصعوبة والتحقق منها بالـ BFS
+function generate(i) {
+  const n = Math.min(11, 7 + Math.floor(i / 10));
+  const gemsN = Math.min(5, 2 + Math.floor(i / 10));
+  const spikesN = Math.min(12, 1 + Math.floor(i / 4));
+  const chickN = Math.min(3, 1 + Math.floor(i / 15));
+  const pairs = i >= 10 ? Math.min(3, Math.floor(i / 10)) : 0;
+  const pWall = Math.min(0.3, 0.12 + i * 0.004);
+  for (let tries = 0; tries < 4000; tries++) {
+    const grid = [];
+    for (let r = 0; r < n; r++) {
+      grid.push([]);
+      for (let c = 0; c < n; c++) {
+        const border = r === 0 || c === 0 || r === n - 1 || c === n - 1;
+        grid[r].push(border || Math.random() < pWall ? '#' : '.');
+      }
+    }
+    const cells = [];
+    for (let r = 1; r < n - 1; r++) for (let c = 1; c < n - 1; c++) if (grid[r][c] === '.') cells.push([c, r]);
+    if (cells.length < gemsN + spikesN + chickN + 1 + pairs * 2) continue;
+    for (let k = cells.length - 1; k > 0; k--) {
+      const j = Math.floor(Math.random() * (k + 1));
+      [cells[k], cells[j]] = [cells[j], cells[k]];
+    }
+    let idx = 0;
+    const take = () => cells[idx++];
+    const [pc, pr] = take(); grid[pr][pc] = 'P';
+    for (let k = 0; k < gemsN; k++) { const [c, r] = take(); grid[r][c] = 'G'; }
+    for (let k = 0; k < spikesN; k++) { const [c, r] = take(); grid[r][c] = 'X'; }
+    for (let k = 0; k < chickN; k++) { const [c, r] = take(); grid[r][c] = 'C'; }
+    let ok = true;
+    for (let p = 0; p < pairs && ok; p++) {
+      const [ac, ar] = take(), [bc, br] = take();
+      if (Math.abs(ac - bc) + Math.abs(ar - br) <= 1) { ok = false; break; }
+      grid[ar][ac] = String(2 * p + 1);
+      grid[br][bc] = String(2 * p + 2);
+    }
+    if (!ok) continue;
+    const map = grid.map(row => row.join(''));
+    setBoard(map);
+    const d = solve();
+    if (d >= 1) return { par: d, map };
+  }
+  return null;
+}
+
+// ===== الحركة =====
 function hud() {
-  document.getElementById('hLevel').textContent = (lvl + 1) + ' / ' + LEVELS.length;
+  document.getElementById('hLevel').textContent = (lvl + 1) + ' / ' + LEVEL_COUNT;
   document.getElementById('hScore').textContent = total + levelScore;
   document.getElementById('hMoves').textContent = moves;
 }
 
 function burst(x, y, color, n) {
-  const cx = ox + (x + 0.5) * cell, cy = oy + (y + 0.5) * cell;
+  const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
   for (let i = 0; i < n; i++) {
     const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3.5;
     parts.push({ x: cx, y: cy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color });
   }
 }
 
-// ===== تحميل المرحلة =====
 function loadLevel(i) {
   lvl = i;
-  board = LEVELS[i].map.map(r => r.split(''));
-  rows = board.length; cols = board[0].length;
-  gems = 0;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const ch = board[r][c];
-    if (ch === 'P') { px = fx = c; py = fy = r; board[r][c] = '.'; }
-    if (ch === 'G') gems++;
-  }
+  if (!LEVEL_CACHE[i]) LEVEL_CACHE[i] = generate(i) || FALLBACK;
+  setBoard(LEVEL_CACHE[i].map);
+  par = LEVEL_CACHE[i].par;
+  gemsLeft = gemTotal;
   levelScore = 0; moves = 0; trail = []; parts = [];
   busy = false; over = false;
-  document.getElementById('overlay').classList.remove('show');
+  hideOverlay();
   resize(); hud();
 }
 
-// ===== الانزلاق =====
 async function slide(dx, dy) {
   if (busy || over) return;
-  if (!free(px + dx, py + dy)) return; // لا حركة إذا كان هناك جدار مباشرة
+  const r = trace(px, py, dx, dy);
+  if (!r) return;
   busy = true; moves++; SFX.slide(); hud();
-  let died = false;
-  while (true) {
-    const x = px + dx, y = py + dy;
-    if (!free(x, y)) break;
-    px = x; py = y;
-    trail.push({ x, y, life: 1 });
-    const ch = board[y][x];
-    if (ch === 'X') { died = true; burst(x, y, '#ff3b5c', 30); SFX.lose(); hud(); break; }
-    if (ch === 'G') { board[y][x] = '.'; gems--; levelScore += 50; burst(x, y, '#38bdf8', 18); SFX.gem(); }
-    else if (ch === 'C') { board[y][x] = '.'; levelScore += 200; burst(x, y, '#facc15', 22); SFX.chicken(); }
+  for (const s of r.path) {
+    px = s.x; py = s.y;
+    trail.push({ x: px, y: py, life: 1 });
+    if (s.ch === 'X') { burst(s.x, s.y, '#ff3b5c', 30); SFX.lose(); hud(); break; }
+    if (s.ch === 'G') {
+      board[s.y][s.x] = '.'; gemsLeft--; levelScore += 50;
+      burst(s.x, s.y, '#38bdf8', 18); SFX.gem();
+    } else if (s.ch === 'C') {
+      board[s.y][s.x] = '.'; levelScore += 200;
+      burst(s.x, s.y, '#facc15', 22); SFX.chicken();
+    } else if (isPortal(s.ch)) {
+      burst(s.x, s.y, '#a855f7', 24); SFX.portal();
+    }
     hud();
     await sleep(70);
   }
-  if (died) {
-    setTimeout(() => loadLevel(lvl), 900); // خسارة المحاولة وإعادة المرحلة
+  if (r.dead) {
+    busy = true;
+    setTimeout(() => loadLevel(lvl), 900);
     return;
   }
   busy = false;
-  if (gems === 0) levelComplete();
+  if (gemsLeft === 0) levelComplete();
 }
 
-// ===== إنهاء المرحلة =====
-function levelComplete() {
-  over = true;
-  const par = LEVELS[lvl].par;
-  const bonus = Math.max(0, (par + 3 - moves)) * 100;
-  total += levelScore + bonus;
-  hud();
-  SFX.win();
-  const last = lvl === LEVELS.length - 1;
-  document.getElementById('oTitle').textContent = last ? 'انتهت اللعبة!' : 'أحسنت!';
-  document.getElementById('oText').textContent =
-    'نقاط المرحلة: ' + levelScore + '\nمكافأة الحركات: ' + bonus +
-    '\nالمجموع: ' + total + ' نقطة';
-  document.getElementById('oText').style.whiteSpace = 'pre-line';
-  document.getElementById('nextBtn').classList.toggle('hidden', last);
-  document.getElementById('shareBtn').classList.toggle('hidden', !last);
-  document.getElementById('overlay').classList.add('show');
-}
-
-function shareResult() {
-  const text = 'حصلت على ' + total + ' نقطة في الثعلب الأخضر: جامع الجواهر!';
-  const url = 'https://t.me/share/url?url=' + encodeURIComponent(location.href) +
-              '&text=' + encodeURIComponent(text);
-  if (window.Telegram && Telegram.WebApp && Telegram.WebApp.openTelegramLink) {
-    Telegram.WebApp.openTelegramLink(url);
-  } else {
-    window.open(url, '_blank');
-  }
-}
-
-// ===== الرسم =====
-function resize() {
-  const maxW = Math.min(window.innerWidth - 24, 460);
-  const maxH = window.innerHeight * 0.55;
-  cell = Math.floor(Math.min(maxW / cols, maxH / rows));
-  const w = cell * cols, h = cell * rows;
-  cv.style.width = w + 'px'; cv.style.height = h + 'px';
-  cv.width = w * dpr; cv.height = h * dpr;
-  g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ox = 0; oy = 0;
-}
-
-function roundRect(x, y, w, h, r) {
-  g.beginPath();
-  g.moveTo(x + r, y);
-  g.arcTo(x + w, y, x + w, y + h, r);
-  g.arcTo(x + w, y + h, x, y + h, r);
-  g.arcTo(x, y + h, x, y, r);
-  g.arcTo(x, y, x + w, y, r);
-  g.closePath();
-}
-
-function drawWall(x, y) {
-  const p = cell * 0.08;
-  g.save();
-  g.fillStyle = '#1c2b47';
-  g.strokeStyle = '#2f4a78';
-  g.lineWidth = 1.5;
-  roundRect(x * cell + p, y * cell + p, cell - p * 2, cell - p * 2, cell * 0.18);
-  g.fill(); g.stroke();
-  g.restore();
-}
-
-function drawFloor(x, y) {
-  g.fillStyle = (x + y) % 2 ? '#0e1830' : '#0c1528';
-  g.fillRect(x * cell, y * cell, cell, cell);
-}
-
-function star(cx, cy, R, r, n) {
-  g.beginPath();
-  for (let i = 0; i < n * 2; i++) {
-    const a = i * Math.PI / n - Math.PI / 2;
-    const rad = i % 2 ? r : R;
-    g.lineTo(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad);
-  }
-  g.closePath();
-}
-
-function drawSpike(x, y, t) {
-  const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
-  const R = cell * (0.36 + 0.03 * Math.sin(t / 180));
-  g.save();
-  g.shadowColor = '#ff3b5c'; g.shadowBlur = 16;
-  g.fillStyle = '#ff3b5c';
-  star(cx, cy, R, R * 0.38, 4);
-  g.fill();
-  g.restore();
-}
-
-function drawGem(x, y, t) {
-  const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
-  const s = cell * 0.28 * (1 + 0.08 * Math.sin(t / 200));
-  g.save();
-  g.shadowColor = '#38bdf8'; g.shadowBlur = 18;
-  g.fillStyle = '#38bdf8';
-  g.beginPath();
-  g.moveTo(cx, cy - s); g.lineTo(cx + s * 0.75, cy);
-  g.lineTo(cx, cy + s); g.lineTo(cx - s * 0.75, cy);
-  g.closePath(); g.fill();
-  g.fillStyle = 'rgba(255,255,255,.6)';
-  g.beginPath(); g.arc(cx - s * 0.2, cy - s * 0.3, s * 0.15, 0, Math.PI * 2); g.fill();
-  g.restore();
-}
-
-function drawChicken(x, y, t) {
-  const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell;
-  const r = cell * 0.27 * (1 + 0.04 * Math.sin(t / 150));
-  g.save();
-  g.shadowColor = '#facc15'; g.shadowBlur = 16;
-  g.fillStyle = '#facc15';
-  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ef4444';
-  g.beginPath(); g.arc(cx, cy - r * 0.9, r * 0.28, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#fb923c';
-  g.beginPath();
-  g.moveTo(cx + r * 0.85, cy - r * 0.1);
-  g.lineTo(cx + r * 1.3, cy + r * 0.1);
-  g.lineTo(cx + r * 0.85, cy + r * 0.3);
-  g.closePath(); g.fill();
-  g.fillStyle = '#1a1200';
-  g.beginPath(); g.arc(cx + r * 0.35, cy - r * 0.2, r * 0.1, 0, Math.PI * 2); g.fill();
-  g.restore();
-}
-
-function drawFox(x, y, t) {
-  const cx = ox + (x + 0.5) * cell, cy = oy + (y + 0.5) * cell;
-  const r = cell * 0.32;
-  g.save();
-  g.shadowColor = '#39ff88'; g.shadowBlur = 22;
-  g.fillStyle = '#39ff88';
-  // الأذنان
-  g.beginPath();
-  g.moveTo(cx - r * 0.9, cy - r * 0.2); g.lineTo(cx - r * 0.7, cy - r * 1.25); g.lineTo(cx - r * 0.2, cy - r * 0.6);
-  g.moveTo(cx + r * 0.9, cy - r * 0.2); g.lineTo(cx + r * 0.7, cy - r * 1.25); g.lineTo(cx + r * 0.2, cy - r * 0.6);
-  g.fill();
-  // الرأس
-  g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill();
-  // العينان
-  g.shadowBlur = 0;
-  g.fillStyle = '#04110a';
-  g.beginPath();
-  g.ellipse(cx - r * 0.35, cy - r * 0.1, r * 0.12, r * 0.22, 0, 0, Math.PI * 2);
-  g.ellipse(cx + r * 0.35, cy - r * 0.1, r * 0.12, r * 0.22, 0, 0, Math.PI * 2);
-  g.fill();
-  g.restore();
-}
-
-function drawTrailAndParticles() {
-  for (let i = trail.length - 1; i >= 0; i--) {
-    const tr = trail[i];
-    tr.life -= 0.025;
-    if (tr.life <= 0) { trail.splice(i, 1); continue; }
-    const cx = ox + (tr.x + 0.5) * cell, cy = oy + (tr.y + 0.5) * cell;
-    g.save();
-    g.globalAlpha = tr.life * 0.5;
-    g.shadowColor = '#39ff88'; g.shadowBlur = 12;
-    g.fillStyle = '#39ff88';
-    g.beginPath(); g.arc(cx, cy, cell * 0.16 * tr.life, 0, Math.PI * 2); g.fill();
-    g.restore();
-  }
-  for (let i = parts.length - 1; i >= 0; i--) {
-    const p = parts[i];
-    p.x += p.vx; p.y += p.vy; p.vx *= 0.96; p.vy *= 0.96; p.life -= 0.03;
-    if (p.life <= 0) { parts.splice(i, 1); continue; }
-    g.save();
-    g.globalAlpha = p.life;
-    g.fillStyle = p.color;
-    g.beginPath(); g.arc(p.x, p.y, 2.5 * p.life + 0.5, 0, Math.PI * 2); g.fill();
-    g.restore();
-  }
-}
-
-function draw(t) {
-  g.clearRect(0, 0, cv.width, cv.height);
-  g.fillStyle = '#070b14';
-  g.fillRect(0, 0, cols * cell, rows * cell);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    drawFloor(c, r);
-    const ch = board[r][c];
-    if (ch === '#') drawWall(c, r);
-    else if (ch === 'X') drawSpike(c, r, t);
-    else if (ch === 'G') drawGem(c, r, t);
-    else if (ch === 'C') drawChicken(c, r, t);
-  }
-  fx += (px - fx) * 0.3; fy += (py - fy) * 0.3;
-  drawTrailAndParticles();
-  drawFox(fx, fy, t);
-  requestAnimationFrame(draw);
-}
-
-// ===== الإدخال =====
-window.addEventListener('keydown', e => {
-  const map = {
-    ArrowUp: [0, -1], w: [0, -1], W: [0, -1],
-    ArrowDown: [0, 1], s: [0, 1], S: [0, 1],
-    ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0],
-    ArrowRight: [1, 0], d: [1, 0], D: [1, 0]
-  };
-  if (map[e.key]) { e.preventDefault(); slide(...map[e.key]); }
-});
-
-let tStart = null;
-cv.addEventListener('touchstart', e => {
-  const t = e.touches[0]; tStart = { x: t.clientX, y: t.clientY };
-  e.preventDefault();
-}, { passive: false });
-cv.addEventListener('touchend', e => {
-  if (!tStart) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - tStart.x, dy = t.clientY - tStart.y;
-  tStart = null;
-  if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
-  if (Math.abs(dx) > Math.abs(dy)) slide(dx > 0 ? 1 : -1, 0);
-  else slide(0, dy > 0 ? 1 : -1);
-  e.preventDefault();
-}, { passive: false });
-
-// ===== الأزرار =====
-document.getElementById('restartBtn').onclick = () => loadLevel(lvl);
-document.getElementById('nextBtn').onclick = () => loadLevel(lvl + 1);
-document.getElementById('replayBtn').onclick = () => { total = 0; loadLevel(0); };
-document.getElementById('shareBtn').onclick = shareResult;
-document.getElementById('muteBtn').onclick = e => {
-  muted = !muted;
-  e.target.textContent = muted ? 'تشغيل الصوت' : 'كتم الصوت';
-  if (!muted) ctx();
-};
-window.addEventListener('resize', resize);
-
-// ===== التشغيل =====
-if (window.Telegram && Telegram.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); }
-loadLevel(0);
-requestAnimationFrame(draw);
-</script>
-</body>
-</html>
+// ===== نهاية المرحلة =====
