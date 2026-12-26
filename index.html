@@ -51,6 +51,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
 .grid button small{font-size:11px;letter-spacing:1px;color:var(--gold);direction:ltr}
 .grid button.done{background:linear-gradient(#4b7a43,#274425);border-color:#a9d39a}
 .grid button.current{border:2px solid var(--gold);box-shadow:0 0 14px rgba(233,185,106,.8)}
+#tip{width:100%;max-width:520px;font-size:13px;line-height:1.6;text-align:center;padding:6px 10px;border-radius:10px;background:rgba(60,105,55,.88);border:1px solid #a9d39a}
 .hint{font-size:11px;color:#c3aa85;text-align:center;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(15,8,3,.68);padding:20px}
 #overlay.show{display:flex}
@@ -87,15 +88,16 @@ button.lang.active{background:var(--gold);color:#2a170b}
     <div class="score"><span data-t="score"></span><b id="hScore"></b></div>
     <div><span data-t="moves"></span><b id="hMoves"></b></div>
   </div>
+  <div id="tip" class="hidden" role="status"></div>
   <div id="boardWrap"><canvas id="board"></canvas></div>
   <div class="row">
     <button id="toMapBtn"></button>
     <button id="undoBtn"></button>
     <button id="restartBtn"></button>
+    <button id="hintBtn"></button>
     <button id="muteBtn">🔊</button>
     <button id="musicBtn">🎵</button>
   </div>
-  <div class="hint" data-t="hint"></div>
 </div>
 
 <div id="overlay">
@@ -116,6 +118,14 @@ button.lang.active{background:var(--gold);color:#2a170b}
 // ===== الترجمات =====
 const I18N = {
   ar: {
+    hintBtn:'تلميح',
+    tipMove:'اسحب ليتحرك الثعلب، فينزلق حتى يصطدم. اجمع كل الجواهر',
+    tipSpike:'الأشواك الحمراء خطر، تجنّبها',
+    tipChicken:'الكتكوت يمنحك نقاطاً إضافية',
+    tipPad:'الطبلة توقف الثعلب فوقها',
+    tipPortal:'البوابة تنقلك إلى أختها ذات اللون نفسه',
+    tipHint:'علقت؟ زر التلميح يريك الحركة التالية (وتصبح النجوم اثنتين كحد أقصى)',
+    noWay:'لا يمكن إكمال المرحلة من هنا، تراجع أو أعدها',
     map:'خريطة المراحل', back:'رجوع', stage:'المراحل', 
     play:'ابدأ اللعب', cont:'متابعة — المرحلة', fresh:'لعبة جديدة', sure:'اضغط مرة أخرى لمسح التقدم', best:'أفضل نتيجة', menu:'القائمة', undo:'تراجع', again:'أعد المرحلة', 
     subtitle:'جامع الجواهر',
@@ -130,6 +140,14 @@ const I18N = {
     shareText:'حصلت على {p} نقطة في Green Fox Music: جامع الجواهر!'
   },
   en: {
+    hintBtn:'Hint',
+    tipMove:'Swipe to move. The fox slides until it hits something. Collect every gem',
+    tipSpike:'Red spikes are deadly, avoid them',
+    tipChicken:'The chick gives bonus points',
+    tipPad:'The drum stops the fox on top of it',
+    tipPortal:'A portal sends you to its twin of the same colour',
+    tipHint:'Stuck? Hint shows the next move (two stars at most)',
+    noWay:'No solution from here. Undo or restart',
     map:'Level map', back:'Back', stage:'Levels', 
     play:'Play', cont:'Continue — level', fresh:'New game', sure:'Tap again to erase progress', best:'Best score', menu:'Menu', undo:'Undo', again:'Replay level', 
     subtitle:'Gem Collector',
@@ -144,6 +162,14 @@ const I18N = {
     shareText:'I scored {p} points in Green Fox Music: Gem Collector!'
   },
   ru: {
+    hintBtn:'Подсказка',
+    tipMove:'Свайпайте: лис скользит до препятствия. Соберите все камни',
+    tipSpike:'Красные шипы опасны, обходите их',
+    tipChicken:'Цыплёнок даёт бонусные очки',
+    tipPad:'Барабан останавливает лиса',
+    tipPortal:'Портал переносит к двойнику того же цвета',
+    tipHint:'Застряли? Подсказка покажет ход (не более двух звёзд)',
+    noWay:'Отсюда пройти нельзя. Отмените ход или начните заново',
     map:'Карта уровней', back:'Назад', stage:'Уровни', 
     play:'Играть', cont:'Продолжить — уровень', fresh:'Новая игра', sure:'Нажмите ещё раз, чтобы стереть прогресс', best:'Рекорд', menu:'Меню', undo:'Отменить', again:'Пройти ещё раз', 
     subtitle:'Сборщик самоцветов',
@@ -289,6 +315,7 @@ function setBoard(map) {
   }
 }
 
+let padsOn = true;
 // يحاكي انزلاقاً واحداً ويعيد المسار (يشمل البوابات)
 function trace(x, y, dx, dy) {
   if (!free(x + dx, y + dy)) return null;
@@ -301,6 +328,7 @@ function trace(x, y, dx, dy) {
     const ch = board[y][x];
     path.push({ x, y, ch });
     if (ch === 'X') { dead = true; break; }
+    if (ch === 'S' && padsOn) break;          // الطبلة توقف الثعلب
     if (isPortal(ch)) {
       if (usedPortals.has(ch)) break;
       usedPortals.add(ch);
@@ -343,12 +371,37 @@ function seeded(seed) {
   };
 }
 
+// أول حركة في أقصر حل من الوضع الحالي، أو null إذا لم يعد الحل ممكناً
+function nextMove() {
+  let start = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
+    if (gemBit[r][c] >= 0 && board[r][c] !== 'G') start |= 1 << gemBit[r][c];
+  const full = (1 << gemTotal) - 1;
+  const key = (x, y, m) => (y * cols + x) * (1 << gemTotal) + m;
+  const seen = new Set([key(px, py, start)]);
+  const q = [[px, py, start, null]];
+  for (let qi = 0; qi < q.length; qi++) {
+    const [x, y, m, first] = q[qi];
+    for (const dir of DIRS) {
+      const r = trace(x, y, dir[0], dir[1]);
+      if (!r || r.dead) continue;
+      let nm = m;
+      for (const s of r.path) if (s.ch === 'G') nm |= 1 << gemBit[s.y][s.x];
+      if (nm === full) return first || dir;
+      const k = key(r.x, r.y, nm);
+      if (!seen.has(k)) { seen.add(k); q.push([r.x, r.y, nm, first || dir]); }
+    }
+  }
+  return null;
+}
+
 // توليد مرحلة وفق درجة الصعوبة والتحقق منها بالـ BFS
 function generate(i) {
   const n = Math.min(11, 7 + Math.floor(i / 10));
   const gemsN = Math.min(5, 2 + Math.floor(i / 10));
   const spikesN = Math.min(12, 1 + Math.floor(i / 4));
   const chickN = Math.min(3, 1 + Math.floor(i / 15));
+  const padN = i >= 5 ? Math.min(3, 1 + Math.floor((i - 5) / 15)) : 0;
   const pairs = i >= 10 ? Math.min(3, Math.floor(i / 10)) : 0;
   const pWall = Math.min(0.3, 0.12 + i * 0.004);
   const rand = seeded(1000 + i * 7919);
@@ -365,7 +418,7 @@ function generate(i) {
     }
     const cells = [];
     for (let r = 1; r < n - 1; r++) for (let c = 1; c < n - 1; c++) if (grid[r][c] === '.') cells.push([c, r]);
-    if (cells.length < gemsN + spikesN + chickN + 1 + pairs * 2) continue;
+    if (cells.length < gemsN + spikesN + chickN + 1 + pairs * 2 + padN) continue;
     for (let k = cells.length - 1; k > 0; k--) {
       const j = Math.floor(rand() * (k + 1));
       [cells[k], cells[j]] = [cells[j], cells[k]];
@@ -384,10 +437,14 @@ function generate(i) {
       grid[br][bc] = String(2 * p + 2);
     }
     if (!ok) continue;
+    for (let k = 0; k < padN; k++) { const [c, r] = take(); grid[r][c] = 'S'; }
     const map = grid.map(row => row.join(''));
     setBoard(map);
     const d = solve();
-    if (d >= minPar) return { par: d, map };
+    // نختار المراحل التي تؤثر فيها الطبلة على الحل فعلاً
+    let useful = true;
+    if (padN && d >= minPar) { padsOn = false; useful = solve() !== d; padsOn = true; }
+    if (d >= minPar && useful) return { par: d, map };
     if (d >= 1 && (!best || d > best.par)) best = { par: d, map };
   }
   return best;
@@ -428,11 +485,47 @@ function haptic(kind) {
 }
 
 // ===== المنطق والحالة =====
+const hinted = new Set();      // مراحل استُخدم فيها التلميح (أقصى تقييم نجمتان)
+let hintDir = null, tipKey = '';
+let seenTips = [];
+try { seenTips = JSON.parse(localStorage.getItem('gfTips')) || []; } catch (e) {}
+if (!Array.isArray(seenTips)) seenTips = [];
+
+function showTip(key) {
+  tipKey = key;
+  const el = document.getElementById('tip');
+  el.textContent = key ? T(key) : '';
+  el.classList.toggle('hidden', !key);
+  resize();
+}
+// يعرض شرحاً لأول عنصر في المرحلة لم يتعلمه اللاعب بعد
+function levelTip() {
+  const has = test => board.some(row => row.some(test));
+  const tips = [['tipMove', true], ['tipPad', has(c => c === 'S')], ['tipPortal', has(isPortal)],
+                ['tipSpike', has(c => c === 'X')], ['tipChicken', has(c => c === 'C')], ['tipHint', lvl > 0]];
+  const t = tips.find(([k, present]) => present && !seenTips.includes(k));
+  showTip(t ? t[0] : '');
+}
+function learnTip() {
+  if (!tipKey || tipKey === 'noWay' || seenTips.includes(tipKey)) return;
+  seenTips.push(tipKey);
+  try { localStorage.setItem('gfTips', JSON.stringify(seenTips)); } catch (e) {}
+}
+function useHint() {
+  if (busy || over) return;
+  const dir = nextMove();
+  if (!dir) { showTip('noWay'); return; }
+  hintDir = dir;
+  hinted.add(lvl);
+  haptic('light');
+}
+
 function hud() {
   document.getElementById('hLevel').textContent = (lvl + 1) + ' / ' + LEVEL_COUNT;
   document.getElementById('hScore').textContent = totalScore() + (save.scores[lvl] === undefined ? levelScore : 0);
   document.getElementById('hMoves').textContent = moves + ' / ' + par;
   document.getElementById('undoBtn').disabled = !undoStack.length || busy || over;
+  document.getElementById('hintBtn').disabled = busy || over;
 }
 
 function burst(x, y, color, n) {
@@ -451,10 +544,10 @@ function loadLevel(i) {
   setBoard(LEVEL_CACHE[i].map);
   par = LEVEL_CACHE[i].par;
   gemsLeft = gemTotal;
-  levelScore = 0; moves = 0; trail = []; parts = []; undoStack = []; anim = null;
+  levelScore = 0; moves = 0; trail = []; parts = []; undoStack = []; anim = null; hintDir = null;
   busy = false; over = false;
   hideOverlay();
-  resize(); hud();
+  levelTip(); hud();
   syncMusic();
 }
 
@@ -465,6 +558,8 @@ async function slide(dx, dy) {
   const myRun = run;
   undoStack.push({ board: board.map(row => row.slice()), px, py, gemsLeft, levelScore });
   if (dx) face = dx;
+  hintDir = null;
+  if (tipKey === 'noWay') showTip('');
   busy = true; moves++; SFX.slide(); haptic('light'); hud();
   for (const s of r.path) {
     // خطوة الخروج من البوابة انتقال فوري، وما عداها حركة ناعمة
@@ -479,6 +574,8 @@ async function slide(dx, dy) {
     } else if (s.ch === 'C') {
       board[s.y][s.x] = '.'; levelScore += 200;
       burst(s.x, s.y, '#ffd35a', 22); SFX.chicken(); haptic('medium');
+    } else if (s.ch === 'S') {
+      burst(s.x, s.y, '#f7ead3', 10); tone(140, 0, 0.18, 'sine', 0.25, 70); haptic('medium');
     } else if (isPortal(s.ch)) {
       burst(s.x, s.y, '#e9b96a', 24); SFX.portal();
     }
@@ -500,7 +597,8 @@ function undo() {
   if (busy || over || !undoStack.length) return;
   const h = undoStack.pop();
   board = h.board; px = h.px; py = h.py; gemsLeft = h.gemsLeft; levelScore = h.levelScore;
-  anim = null; trail = [];
+  anim = null; trail = []; hintDir = null;
+  if (tipKey === 'noWay') showTip('');
   hud();
 }
 
@@ -508,7 +606,9 @@ function levelComplete() {
   over = true;
   const bonus = Math.max(0, par + 3 - moves) * 100;
   const pts = levelScore + bonus;
-  const stars = moves <= par ? 3 : moves <= par + 2 ? 2 : 1;
+  let stars = moves <= par ? 3 : moves <= par + 2 ? 2 : 1;
+  if (hinted.delete(lvl)) stars = Math.min(stars, 2);
+  learnTip();
   save.scores[lvl] = Math.max(save.scores[lvl] || 0, pts);
   save.stars[lvl] = Math.max(save.stars[lvl] || 0, stars);
   const levelPts = levelScore;
@@ -705,6 +805,34 @@ function drawSpike(x, y, t) {
   g.restore();
 }
 
+// وسادة التوقف على شكل طبلة
+function drawPad(x, y) {
+  const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell, R = cell * 0.4;
+  g.save();
+  disc('#b8432f', cx, cy, R);
+  disc('#f1dfbd', cx, cy, R * 0.74);
+  g.strokeStyle = '#e9b96a'; g.lineWidth = Math.max(1, cell * 0.04);
+  g.beginPath(); g.arc(cx, cy, R * 0.74, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.arc(cx, cy, R * 0.38, 0, Math.PI * 2); g.stroke();
+  for (let i = 0; i < 8; i++) {
+    const a = i * Math.PI / 4;
+    disc('#e9b96a', cx + Math.cos(a) * R * 0.87, cy + Math.sin(a) * R * 0.87, cell * 0.03);
+  }
+  g.restore();
+}
+
+// سهم نابض يشير إلى الحركة المقترحة
+function drawHint(t) {
+  const [dx, dy] = hintDir, pulse = Math.sin(t / 180) * cell * 0.08;
+  g.save();
+  g.translate((px + 0.5 + dx * 0.9) * cell + dx * pulse, (py + 0.5 + dy * 0.9) * cell + dy * pulse);
+  g.rotate(Math.atan2(dy, dx));
+  g.scale(cell / 100, cell / 100);
+  g.shadowColor = '#000'; g.shadowBlur = 8;
+  shape('#ffd35a', [-30, -14, 0, -14, 0, -32, 36, 0, 0, 32, 0, 14, -30, 14]);
+  g.restore();
+}
+
 // البوابات على شكل فتحة الغيتار المزخرفة
 function drawPortal(x, y, t, ch) {
   const cx = (x + 0.5) * cell, cy = (y + 0.5) * cell, R = cell * 0.38;
@@ -828,6 +956,7 @@ function render(t) {
       if (ch === 'G') drawGem(x, y, t);
       else if (ch === 'C') drawChicken(x, y, t);
       else if (ch === 'X') drawSpike(x, y, t);
+      else if (ch === 'S') drawPad(x, y);
       else if (isPortal(ch)) drawPortal(x, y, t, ch);
     }
     drawTrail();
@@ -839,6 +968,7 @@ function render(t) {
       if (k < 1) moving = 1; else anim = null;
     }
     drawFox(fxp, fyp, t);
+    if (hintDir) drawHint(t);
     drawParticles();
   }
   requestAnimationFrame(render);
@@ -875,16 +1005,21 @@ function applyLang() {
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T(el.dataset.t));
   const set = (id, text) => document.getElementById(id).textContent = text;
-  set('undoBtn', '↶ ' + T('undo'));
+  set('undoBtn', '↶');
   set('restartBtn', '⟳');
-  document.getElementById('restartBtn').title = T('restart');
   set('ytBtn', T('youtube'));
   set('tgBtn', T('telegram'));
   document.getElementById('muteBtn').classList.toggle('off', muted);
   document.getElementById('musicBtn').classList.toggle('off', !musicOn);
   document.querySelectorAll('button.lang').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
   set('mapBtn', '🗺 ' + T('map'));
-  set('toMapBtn', '🗺 ' + T('map'));
+  set('toMapBtn', '🗺');
+  set('hintBtn', '💡 ' + T('hintBtn'));
+  for (const [id, k] of [['toMapBtn', 'map'], ['undoBtn', 'undo'], ['restartBtn', 'restart']]) {
+    const b = document.getElementById(id);
+    b.title = T(k); b.setAttribute('aria-label', T(k));
+  }
+  if (tipKey) document.getElementById('tip').textContent = T(tipKey);
   set('backBtn', T('back'));
   document.getElementById('mapMusicBtn').classList.toggle('off', !musicOn);
   renderMenu();
@@ -912,6 +1047,7 @@ on('toMapBtn', showMap);
 on('overlayMapBtn', showMap);
 on('mapMusicBtn', toggleMusic);
 on('undoBtn', undo);
+on('hintBtn', useHint);
 on('restartBtn', () => loadLevel(lvl));
 on('muteBtn', () => {
   muted = !muted;
