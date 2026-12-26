@@ -32,14 +32,14 @@ button.lang.active{background:var(--gold);color:#2a170b}
 /* شاشة اللعب */
 .brand{text-align:center}
 .brand h1{font-family:Georgia,"Times New Roman",serif;font-size:23px;letter-spacing:2px;color:var(--gold);text-shadow:0 2px 4px #000;direction:ltr}
-.brand span{font-size:12px;color:#d9c3a0}
+.brand span{display:inline-block;font-size:13px;font-weight:bold;color:#fff3da;background:rgba(30,15,6,.78);border:1px solid rgba(233,185,106,.45);border-radius:20px;padding:2px 14px;margin-top:3px}
 .hud{width:100%;max-width:520px;display:flex;justify-content:space-around;background:rgba(36,19,8,.78);border:1px solid rgba(233,185,106,.4);border-radius:14px;padding:7px 6px;box-shadow:0 6px 18px rgba(0,0,0,.4);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .hud div{text-align:center;font-size:12px;color:#cdb592}
 .hud b{display:block;font-size:19px;color:var(--cream);margin-top:1px;direction:ltr;unicode-bidi:isolate}
 .hud .score b{color:var(--gold)}
 #boardWrap{flex:1;min-height:0;width:100%;max-width:560px;position:relative}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:16px;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px #5a3419,0 0 0 4px rgba(233,185,106,.6)}
-@media (max-width:360px){#game .row{gap:5px}#game .row button{padding:8px 9px;font-size:13px}}
+@media (max-width:360px){#game .row{gap:5px}#game .row{flex-wrap:nowrap}#game .row #undoBtn,#game .row #restartBtn{min-width:40px}#game .row button{padding:8px 7px;font-size:13px}}
 #map{background:rgba(20,10,4,.74)}
 .mapHead{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mapHead h2{color:var(--gold);font-size:19px;text-align:center}
@@ -52,6 +52,8 @@ button.lang.active{background:var(--gold);color:#2a170b}
 .grid button.done{background:linear-gradient(#4b7a43,#274425);border-color:#a9d39a}
 .grid button.current{border:2px solid var(--gold);box-shadow:0 0 14px rgba(233,185,106,.8)}
 #tip{width:100%;max-width:520px;font-size:13px;line-height:1.6;text-align:center;padding:6px 10px;border-radius:10px;background:rgba(60,105,55,.88);border:1px solid #a9d39a}
+#undoBtn svg,#restartBtn svg{display:block;width:24px;height:24px;fill:none;stroke:var(--cream);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#undoBtn,#restartBtn{display:flex;align-items:center;justify-content:center;min-width:48px}
 .hint{font-size:11px;color:#c3aa85;text-align:center;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(15,8,3,.68);padding:20px}
 #overlay.show{display:flex}
@@ -1000,13 +1002,14 @@ cv.addEventListener('touchend', e => {
 }, { passive: true });
 
 // ===== الواجهة =====
+const icon = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>';
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T(el.dataset.t));
   const set = (id, text) => document.getElementById(id).textContent = text;
-  set('undoBtn', '↶');
-  set('restartBtn', '⟳');
+  document.getElementById('undoBtn').innerHTML = icon('M9 6 4 11l5 5M4 11h10a6 6 0 0 1 0 12h-3');
+  document.getElementById('restartBtn').innerHTML = icon('M20 12a8 8 0 1 1-2.5-5.8M19 2v5h-5');
   set('ytBtn', T('youtube'));
   set('tgBtn', T('telegram'));
   document.getElementById('muteBtn').classList.toggle('off', muted);
