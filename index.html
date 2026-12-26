@@ -164,8 +164,21 @@ const T = k => I18N[lang][k];
 // ===== الروابط والموسيقى =====
 const YT_URL = 'https://www.youtube.com/@GreenFoxMusic';
 const TG_URL = 'https://t.me/GreenFoxMusic';
-const MUSIC_TRACKS = ['music/east-and-west.m4a', 'music/moonlight.m4a', 'music/green-fox-march.m4a', 'music/fox-land.m4a'];
-const MENU_TRACK = 3;   // fox-land للقائمة والخريطة
+// مقطوعة جديدة كل 5 مراحل، بالترتيب. الأسماء مطابقة تماماً لملفات مجلد music
+const MUSIC_TRACKS = [
+  'music/east-and-west.m4a',            // المراحل 1-5
+  'music/moonlight.m4a',                // 6-10
+  'music/green-fox-march.m4a',          // 11-15
+  'music/phu-quoc.m4a',                 // 16-20
+  'music/vietnam-paradise.m4a',         // 21-25
+  'music/run-chicken-remix.m4a',        // 26-30
+  'music/hunter .m4a',                  // 31-35
+  'music/foxstan .mp3',                 // 36-40
+  'music/one-homeland-one-spirit.m4a',  // 41-45
+  'music/fox-land.m4a'                  // 46-50
+];
+const LEVELS_PER_TRACK = 5;
+const MENU_TRACK = MUSIC_TRACKS.indexOf('music/fox-land.m4a');   // للقائمة والخريطة
 
 // ===== الحالة =====
 const LEVEL_COUNT = 50;
@@ -196,8 +209,18 @@ music.volume = 0.35;
 music.preload = 'auto';
 let musicOn = true, musicIdx = -1;
 
+// إذا أعيدت تسمية ملف بحذف المسافة قبل الامتداد، نجرب الاسم الجديد تلقائياً
+music.addEventListener('error', () => {
+  const name = MUSIC_TRACKS[musicIdx];
+  if (name && name.includes(' .')) {
+    MUSIC_TRACKS[musicIdx] = name.replace(' .', '.');
+    music.src = MUSIC_TRACKS[musicIdx];
+    if (musicOn) playMusic();
+  }
+});
+
 function syncMusic() {
-  const idx = playing() ? Math.floor(lvl / 10) % MUSIC_TRACKS.length : MENU_TRACK;
+  const idx = playing() ? Math.floor(lvl / LEVELS_PER_TRACK) % MUSIC_TRACKS.length : MENU_TRACK;
   if (idx !== musicIdx) {
     musicIdx = idx;
     music.src = MUSIC_TRACKS[idx];
