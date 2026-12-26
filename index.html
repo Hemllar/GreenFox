@@ -125,6 +125,7 @@ button.battle{background:linear-gradient(#a8402f,#6a2015);border-color:#ffb9a8;f
   <div class="mapHead"><button id="bBack"></button><h2 data-t="battle"></h2><button id="bPause">⏸</button></div>
   <div class="hud">
     <div><span data-t="ammo"></span><b id="bAmmo">0</b></div>
+    <div><span data-t="rockets"></span><b id="bRockets">0</b></div>
     <div class="score"><span data-t="round"></span><b id="bRound">1 / 3</b></div>
     <div><span data-t="lives"></span><b id="bLives"></b></div>
   </div>
@@ -175,7 +176,8 @@ button.battle{background:linear-gradient(#a8402f,#6a2015);border-color:#ffb9a8;f
 // ===== الترجمات =====
 const I18N = {
   ar: {
-    battle:'معركة البيض', ammo:'النوتات', round:'الجولة', lives:'القلوب', earned:'ربحت', fire:'🎸 أطلق النوتات', go:'ابدأ المعركة', nextRound:'الجولة التالية', retry:'أعد المحاولة', earn:'اعزف واربح نوتات', intro:'الدجاجة ترمي البيض! اسحب الثعلب لتتفاداه، واضغط زر الإطلاق. كل نوتة تُخصم من رصيدك، ويمكنها تحطيم البيض', need:'تحتاج إلى {n} نوتة على الأقل. اعزف أغنية لتجمعها', won:'انتصرت في الجولة!', champion:'بطل الغابة! 🏆', championText:'هزمت الدجاجات الثلاث', lost:'فازت الدجاجة', noAmmo:'نفدت نوتاتك', bonus2:'مكافأة',
+    rockets:'الصواريخ', toRockets:'معزوفات نحو 10 صواريخ',
+    battle:'معركة الثعلب', ammo:'النوتات', round:'الجولة', lives:'القلوب', earned:'ربحت', fire:'🎸 أطلق النوتات', go:'ابدأ المعركة', nextRound:'الجولة التالية', retry:'أعد المحاولة', earn:'اعزف واربح نوتات', intro:'الدجاجة ترمي البيض! اسحب الثعلب لتتفاداه، واضغط زر الإطلاق. الصواريخ تنطلق أولاً وكل صاروخ بقوة 5 نوتات. كل نوتة تُخصم من رصيدك، ويمكنها تحطيم البيض', need:'تحتاج إلى {n} نوتة على الأقل. اعزف أغنية لتجمعها', won:'انتصرت في الجولة!', champion:'بطل الغابة! 🏆', championText:'هزمت الدجاجات الثلاث', lost:'فازت الدجاجة', noAmmo:'نفدت نوتاتك', bonus2:'مكافأة',
     rhythm:'إيقاع الثعلب', combo:'متتالية', accuracy:'الدقة', easy:'سهل', normal:'عادي', resume:'متابعة', paused:'إيقاف مؤقت', locked:'يُفتح بعد المرحلة 50', how:'المس الوتر حين تصل النغمة إلى الخط', loading:'جارٍ تحميل الأغنية…', failed:'تعذّر تشغيل الأغنية. تحقق من الاتصال وحاول مجدداً', sync:'التوقيت', perfect:'ممتاز', good:'جيد', miss:'فاتتك', result:'النتيجة', record:'أفضل نتيجة',
     hintBtn:'تلميح',
     tipMove:'اسحب ليتحرك الثعلب، فينزلق حتى يصطدم. اجمع كل الجواهر',
@@ -199,7 +201,8 @@ const I18N = {
     shareText:'حصلت على {p} نقطة في Green Fox Music: جامع الجواهر!'
   },
   en: {
-    battle:'Egg Battle', ammo:'Notes', round:'Round', lives:'Hearts', earned:'Earned', fire:'🎸 Shoot notes', go:'Start battle', nextRound:'Next round', retry:'Try again', earn:'Play to earn notes', intro:'The hen is throwing eggs! Drag the fox to dodge and hold the shoot button. Each note costs one from your balance and can break eggs', need:'You need at least {n} notes. Play a song to earn them', won:'Round won!', champion:'Forest champion! 🏆', championText:'You beat all three hens', lost:'The hen wins', noAmmo:'You ran out of notes', bonus2:'Bonus',
+    rockets:'Rockets', toRockets:'songs towards 10 rockets',
+    battle:'Fox Battle', ammo:'Notes', round:'Round', lives:'Hearts', earned:'Earned', fire:'🎸 Shoot notes', go:'Start battle', nextRound:'Next round', retry:'Try again', earn:'Play to earn notes', intro:'The hen is throwing eggs! Drag the fox to dodge and hold the shoot button. Rockets fire first, each as strong as 5 notes. Each note costs one from your balance and can break eggs', need:'You need at least {n} notes. Play a song to earn them', won:'Round won!', champion:'Forest champion! 🏆', championText:'You beat all three hens', lost:'The hen wins', noAmmo:'You ran out of notes', bonus2:'Bonus',
     rhythm:'Fox Rhythm', combo:'Combo', accuracy:'Accuracy', easy:'Easy', normal:'Normal', resume:'Resume', paused:'Paused', locked:'Unlocks after level 50', how:'Tap the string when the note reaches the line', loading:'Loading the song…', failed:'The song could not play. Check the connection and try again', sync:'Timing', perfect:'Perfect', good:'Good', miss:'Miss', result:'Result', record:'Best',
     hintBtn:'Hint',
     tipMove:'Swipe to move. The fox slides until it hits something. Collect every gem',
@@ -223,7 +226,8 @@ const I18N = {
     shareText:'I scored {p} points in Green Fox Music: Gem Collector!'
   },
   ru: {
-    battle:'Яичная битва', ammo:'Ноты', round:'Раунд', lives:'Жизни', earned:'Получено', fire:'🎸 Стрелять нотами', go:'Начать бой', nextRound:'Следующий раунд', retry:'Ещё раз', earn:'Играть и копить ноты', intro:'Курица бросает яйца! Двигайте лиса пальцем и держите кнопку огня. Каждая нота тратится из запаса и может разбить яйцо', need:'Нужно минимум {n} нот. Сыграйте песню', won:'Раунд выигран!', champion:'Чемпион леса! 🏆', championText:'Вы победили всех трёх куриц', lost:'Курица победила', noAmmo:'Ноты закончились', bonus2:'Бонус',
+    rockets:'Ракеты', toRockets:'песни до 10 ракет',
+    battle:'Битва лиса', ammo:'Ноты', round:'Раунд', lives:'Жизни', earned:'Получено', fire:'🎸 Стрелять нотами', go:'Начать бой', nextRound:'Следующий раунд', retry:'Ещё раз', earn:'Играть и копить ноты', intro:'Курица бросает яйца! Двигайте лиса пальцем и держите кнопку огня. Сначала летят ракеты, каждая как 5 нот. Каждая нота тратится из запаса и может разбить яйцо', need:'Нужно минимум {n} нот. Сыграйте песню', won:'Раунд выигран!', champion:'Чемпион леса! 🏆', championText:'Вы победили всех трёх куриц', lost:'Курица победила', noAmmo:'Ноты закончились', bonus2:'Бонус',
     rhythm:'Ритм лиса', combo:'Комбо', accuracy:'Точность', easy:'Легко', normal:'Нормально', resume:'Продолжить', paused:'Пауза', locked:'Откроется после уровня 50', how:'Касайтесь струны, когда нота дойдёт до линии', loading:'Загрузка песни…', failed:'Не удалось включить песню. Проверьте связь', sync:'Тайминг', perfect:'Отлично', good:'Хорошо', miss:'Мимо', result:'Результат', record:'Рекорд',
     hintBtn:'Подсказка',
     tipMove:'Свайпайте: лис скользит до препятствия. Соберите все камни',
@@ -1154,6 +1158,23 @@ const bc = document.getElementById('bCanvas'), bg = bc.getContext('2d');
 let ammo = 0, B = null, bMode = 'intro', bRound = 0, bRun = 0, firing = false;
 try { ammo = Math.max(0, Math.floor(Number(localStorage.getItem('gfNotes')) || 0)); } catch (e) {}
 
+const ROCKET_POWER = 5;
+let rockets = 0, songs = 0;            // songs: معزوفات ناجحة نحو المكافأة التالية
+try {
+  rockets = Math.max(0, Math.floor(Number(localStorage.getItem('gfRockets')) || 0));
+  songs = Math.max(0, Math.floor(Number(localStorage.getItem('gfSongs')) || 0)) % 3;
+} catch (e) {}
+function saveRockets() { try { localStorage.setItem('gfRockets', rockets); localStorage.setItem('gfSongs', songs); } catch (e) {} }
+// كل ثلاث معزوفات بنجمة على الأقل = 10 صواريخ
+function countSong(stars) {
+  if (stars < 1) return 0;
+  songs = (songs + 1) % 3;
+  const won = songs === 0 ? 10 : 0;
+  rockets = Math.min(99, rockets + won);
+  saveRockets();
+  return won;
+}
+const power = () => ammo + rockets * ROCKET_POWER;
 function saveAmmo() { try { localStorage.setItem('gfNotes', ammo); } catch (e) {} }
 function addAmmo(n) { ammo = Math.min(999, ammo + n); saveAmmo(); }
 function inBattle() { return !document.getElementById('battle').classList.contains('hidden'); }
@@ -1161,17 +1182,17 @@ function inBattle() { return !document.getElementById('battle').classList.contai
 function renderBattle() {
   const set = (id, v) => document.getElementById(id).textContent = v;
   const show = (id, v) => document.getElementById(id).classList.toggle('hidden', !v);
-  set('bBack', T('back')); set('bFire', T('fire')); set('bPlayMusic', '🎵 ' + T('earn'));
-  set('bAmmo', ammo); set('bRound', (bRound + 1) + ' / ' + ROUNDS.length);
+  set('bBack', T('back')); set('bFire', (rockets > 0 ? '🚀 ' : '') + T('fire')); set('bPlayMusic', '🎵 ' + T('earn'));
+  set('bAmmo', ammo); set('bRockets', rockets); set('bRound', (bRound + 1) + ' / ' + ROUNDS.length);
   set('bLives', '❤️'.repeat(B ? B.lives : 5) || '💔');
   document.getElementById('bPanel').classList.toggle('hidden', bMode === 'play');
   document.getElementById('bPause').disabled = bMode !== 'play';
   document.getElementById('bFire').disabled = bMode !== 'play';
-  const poor = ammo < MIN_AMMO && bMode !== 'pause' && bMode !== 'won';
+  const poor = power() < MIN_AMMO && bMode !== 'pause' && bMode !== 'won';
   const champ = bMode === 'champion';
   set('bTitle', bMode === 'pause' ? T('paused') : bMode === 'won' ? T('won') : champ ? T('champion')
     : bMode === 'lost' ? T('lost') : T('battle'));
-  let text = bMode === 'won' ? '' : champ ? T('championText') : bMode === 'lost' && B && ammo === 0 ? T('noAmmo') : bMode === 'intro' ? T('intro') : '';
+  let text = bMode === 'won' ? '' : champ ? T('championText') : bMode === 'lost' && B && power() === 0 ? T('noAmmo') : bMode === 'intro' ? T('intro') : '';
   if (poor && !champ) text += (text ? '\n' : '') + T('need').replace('{n}', MIN_AMMO);
   set('bText', text);
   set('bGo', bMode === 'pause' ? T('resume') : bMode === 'won' ? T('nextRound') : bMode === 'lost' || champ ? T('retry') : T('go'));
@@ -1214,7 +1235,7 @@ function runLoop() {
 }
 function startFight() {
   if (bMode === 'pause') { bMode = 'play'; renderBattle(); if (musicOn) playMusic(); runLoop(); return; }
-  if (ammo < MIN_AMMO) return;
+  if (power() < MIN_AMMO) return;
   if (bMode === 'won') bRound++;
   else if (bMode === 'champion') bRound = 0;
   newFight(); bMode = 'play'; audio();
@@ -1241,11 +1262,18 @@ function bTick(dt) {
 
   // إطلاق النوتات من الغيتار
   B.shot -= dt;
-  if (firing && B.shot <= 0 && ammo > 0) {
-    B.shot = 0.28; ammo--; saveAmmo();
-    B.notes.push({ x: B.fox + 40 / w, y: 1 - 96 / h });
-    tone([523, 587, 659, 784][ammo % 4], 0, 0.14, 'triangle', 0.08);
-    document.getElementById('bAmmo').textContent = ammo;
+  if (firing && B.shot <= 0 && power() > 0) {
+    const shot = { x: B.fox + 40 / w, y: 1 - 96 / h, rocket: rockets > 0 };
+    if (shot.rocket) {
+      B.shot = 0.45; rockets--; saveRockets();
+      tone(180, 0, 0.3, 'sawtooth', 0.1, 900);
+      document.getElementById('bRockets').textContent = rockets;
+    } else {
+      B.shot = 0.28; ammo--; saveAmmo();
+      tone([523, 587, 659, 784][ammo % 4], 0, 0.14, 'triangle', 0.08);
+      document.getElementById('bAmmo').textContent = ammo;
+    }
+    B.notes.push(shot);
   }
   // الدجاجة ترمي البيض
   B.lay -= dt;
@@ -1260,10 +1288,13 @@ function bTick(dt) {
   const near = (ax, ay, bx, by, d) => Math.hypot((ax - bx) * w, (ay - by) * h) < d;
   for (const n of B.notes) {
     const e = B.eggs.find(e => !e.gone && near(n.x, n.y, e.x, e.y, 28));
-    if (e) { e.gone = n.gone = true; B.booms.push({ x: e.x, y: e.y, t: B.time, c: '💥' }); continue; }
+    if (e) {                          // الصاروخ يخترق البيض ويكمل طريقه
+      e.gone = true; B.booms.push({ x: e.x, y: e.y, t: B.time, c: '💥' });
+      if (!n.rocket) { n.gone = true; continue; }
+    }
     if (near(n.x, n.y, B.hen, 56 / h, 48)) {
-      n.gone = true; B.hp--;
-      B.booms.push({ x: n.x, y: n.y, t: B.time, c: '✨' });
+      n.gone = true; B.hp -= n.rocket ? ROCKET_POWER : 1;
+      B.booms.push({ x: n.x, y: n.y, t: B.time, c: n.rocket ? '💥' : '✨' });
       tone(880, 0, 0.08, 'square', 0.06);
     }
   }
@@ -1283,7 +1314,7 @@ function bTick(dt) {
     const bonus = (bRound + 1) * 15; addAmmo(bonus);
     endFight(bRound === ROUNDS.length - 1 ? 'champion' : 'won');
     document.getElementById('bText').textContent += '\n' + T('bonus2') + ': +' + bonus + ' 🎵';
-  } else if (B.lives <= 0 || (ammo === 0 && !B.notes.length)) endFight('lost');
+  } else if (B.lives <= 0 || (power() === 0 && !B.notes.length)) endFight('lost');
 }
 
 function emoji(c, x, y, size) {
@@ -1291,15 +1322,42 @@ function emoji(c, x, y, size) {
   bg.textAlign = 'center'; bg.textBaseline = 'middle'; bg.fillStyle = '#fff';
   bg.fillText(c, x, y);
 }
+// نوتة حمراء مرسومة بحافة فاتحة كي تظهر فوق الخلفية الداكنة
+function drawNote(x, y) {
+  bg.save();
+  bg.translate(x, y);
+  bg.lineJoin = bg.lineCap = 'round';
+  const shape = () => {
+    bg.beginPath();
+    bg.moveTo(-5, 9); bg.lineTo(-5, -11); bg.lineTo(11, -15); bg.lineTo(11, 5);
+  };
+  const heads = () => {
+    for (const [hx, hy] of [[-10, 10], [6, 6]]) {
+      bg.beginPath(); bg.ellipse(hx, hy, 6.5, 5, -0.35, 0, Math.PI * 2); bg.stroke(); bg.fill();
+    }
+  };
+  bg.shadowColor = '#ff5a4f'; bg.shadowBlur = 10;
+  bg.strokeStyle = '#fff3da'; bg.lineWidth = 7; shape(); bg.stroke(); bg.fillStyle = '#ff2d2d'; heads();
+  bg.shadowBlur = 0;
+  bg.strokeStyle = '#ff2d2d'; bg.lineWidth = 3.5; shape(); bg.stroke();
+  bg.restore();
+}
+function drawRocket(x, y) {
+  bg.save();
+  bg.translate(x, y); bg.rotate(-Math.PI / 4);    // الرمز مائل أصلاً، فنوجهه للأعلى
+  emoji('🚀', 0, 0, 34);
+  bg.restore();
+}
+
 function bDraw() {
   const w = bc.clientWidth, h = bc.clientHeight;
   bg.clearRect(0, 0, w, h);
   const hen = B ? B.hen : 0.5, fox = B ? B.fox : 0.5;
-  emoji('🐔', hen * w, 56, 64);
+  emoji('🐓', hen * w, 56, 64);
   if (B) {                                         // شريط صحة الدجاجة
     bg.fillStyle = 'rgba(0,0,0,.55)'; bg.fillRect(w * 0.15, 8, w * 0.7, 9);
     bg.fillStyle = '#e9785c'; bg.fillRect(w * 0.15, 8, w * 0.7 * Math.max(0, B.hp) / ROUNDS[bRound].hp, 9);
-    for (const n of B.notes) emoji('🎵', n.x * w, n.y * h, 26);
+    for (const n of B.notes) n.rocket ? drawRocket(n.x * w, n.y * h) : drawNote(n.x * w, n.y * h);
     for (const e of B.eggs) emoji('🥚', e.x * w, e.y * h, 30);
   }
   const boardCtx = g, boardCell = cell;
@@ -1366,7 +1424,7 @@ function inRhythm() { return !document.getElementById('rhythm').classList.contai
 function renderWorld2() {
   const bb = document.getElementById('battleBtn');
   bb.classList.toggle('hidden', !hasWorld2());
-  bb.textContent = '⚔️ ' + T('battle') + ' (' + ammo + ' 🎵)';
+  bb.textContent = '⚔️ ' + T('battle') + ' (' + ammo + ' 🎵' + (rockets ? ' ' + rockets + ' 🚀' : '') + ')';
   for (const id of ['rhythmBtn', 'mapRhythmBtn']) {
     const b = document.getElementById(id), open = hasWorld2();
     b.disabled = !open;
@@ -1392,7 +1450,7 @@ function renderRhythm() {
   set('rStars', rMode === 'end' ? '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars) : '');
   set('rTitle', rMode === 'pause' ? T('paused') : rMode === 'end' ? T('result') : T('rhythm'));
   set('rText', rMode === 'loading' ? T('loading') : rMode === 'error' ? T('failed')
-    : rMode === 'end' ? T('score') + ': ' + R.score + '\n' + T('accuracy') + ': ' + R.acc + '%\n' + T('record') + ': ' + rBest[R.key] + '\n' + T('earned') + ': +' + R.earned + ' 🎵  (' + T('ammo') + ': ' + ammo + ')'
+    : rMode === 'end' ? T('score') + ': ' + R.score + '\n' + T('accuracy') + ': ' + R.acc + '%\n' + T('record') + ': ' + rBest[R.key] + '\n' + T('earned') + ': +' + R.earned + ' 🎵  (' + T('ammo') + ': ' + ammo + ')\n' + (R.rockets ? '+' + R.rockets + ' 🚀' : '🚀 ' + songs + ' / 3 ' + T('toRockets'))
     : T('how'));
 }
 
@@ -1485,6 +1543,7 @@ function finishSong() {
   try { localStorage.setItem('gfRhythm2', JSON.stringify(rBest)); } catch (e) {}
   R.earned = Math.floor(R.score / 200) + R.stars * 10;
   addAmmo(R.earned);
+  R.rockets = countSong(R.stars);
   music.pause();
   rMode = 'end'; renderRhythm(); SFX.win();
 }
