@@ -40,6 +40,17 @@ button.lang.active{background:var(--gold);color:#2a170b}
 #boardWrap{flex:1;min-height:0;width:100%;max-width:560px;position:relative}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:16px;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px #5a3419,0 0 0 4px rgba(233,185,106,.6)}
 @media (max-width:360px){#game .row{gap:5px}#game .row button{padding:8px 9px;font-size:13px}}
+#map{background:rgba(20,10,4,.74)}
+.mapHead{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mapHead h2{color:var(--gold);font-size:19px;text-align:center}
+#mapInfo{font-size:13px;color:#d9c3a0}
+#levels{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px}
+#levels h3{font-size:13px;color:var(--gold);margin:12px 2px 8px;border-bottom:1px solid rgba(233,185,106,.3);padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.grid button{aspect-ratio:1;padding:2px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px;font-weight:bold}
+.grid button small{font-size:11px;letter-spacing:1px;color:var(--gold);direction:ltr}
+.grid button.done{background:linear-gradient(#4b7a43,#274425);border-color:#a9d39a}
+.grid button.current{border:2px solid var(--gold);box-shadow:0 0 14px rgba(233,185,106,.8)}
 .hint{font-size:11px;color:#c3aa85;text-align:center;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(15,8,3,.68);padding:20px}
 #overlay.show{display:flex}
@@ -53,7 +64,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
 <div id="menu" class="screen">
   <div class="art" role="img" aria-label="Green Fox Music"></div>
   <button id="playBtn" class="primary"></button>
-  <button id="newBtn"></button>
+  <div class="row"><button id="mapBtn"></button><button id="newBtn"></button></div>
   <div id="bestLine"></div>
   <div class="row">
     <button id="ytBtn"></button><button id="tgBtn"></button>
@@ -61,6 +72,12 @@ button.lang.active{background:var(--gold);color:#2a170b}
   <div class="row">
     <button class="lang" data-lang="ar">AR</button><button class="lang" data-lang="en">EN</button><button class="lang" data-lang="ru">RU</button>
   </div>
+</div>
+
+<div id="map" class="screen hidden">
+  <div class="mapHead"><button id="backBtn"></button><h2 data-t="map"></h2><button id="mapMusicBtn">🎵</button></div>
+  <div id="mapInfo"></div>
+  <div id="levels"></div>
 </div>
 
 <div id="game" class="screen hidden">
@@ -72,7 +89,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
   </div>
   <div id="boardWrap"><canvas id="board"></canvas></div>
   <div class="row">
-    <button id="menuBtn"></button>
+    <button id="toMapBtn"></button>
     <button id="undoBtn"></button>
     <button id="restartBtn"></button>
     <button id="muteBtn">🔊</button>
@@ -90,6 +107,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
       <button id="nextBtn" class="primary"></button>
       <button id="shareBtn"></button>
       <button id="againBtn"></button>
+      <button id="overlayMapBtn"></button>
     </div>
   </div>
 </div>
@@ -98,6 +116,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
 // ===== الترجمات =====
 const I18N = {
   ar: {
+    map:'خريطة المراحل', back:'رجوع', stage:'المراحل', 
     play:'ابدأ اللعب', cont:'متابعة — المرحلة', fresh:'لعبة جديدة', sure:'اضغط مرة أخرى لمسح التقدم', best:'أفضل نتيجة', menu:'القائمة', undo:'تراجع', again:'أعد المرحلة', 
     subtitle:'جامع الجواهر',
     level:'المرحلة', score:'النقاط', moves:'الحركات', restart:'إعادة المرحلة',
@@ -111,6 +130,7 @@ const I18N = {
     shareText:'حصلت على {p} نقطة في Green Fox Music: جامع الجواهر!'
   },
   en: {
+    map:'Level map', back:'Back', stage:'Levels', 
     play:'Play', cont:'Continue — level', fresh:'New game', sure:'Tap again to erase progress', best:'Best score', menu:'Menu', undo:'Undo', again:'Replay level', 
     subtitle:'Gem Collector',
     level:'Level', score:'Score', moves:'Moves', restart:'Restart level',
@@ -124,6 +144,7 @@ const I18N = {
     shareText:'I scored {p} points in Green Fox Music: Gem Collector!'
   },
   ru: {
+    map:'Карта уровней', back:'Назад', stage:'Уровни', 
     play:'Играть', cont:'Продолжить — уровень', fresh:'Новая игра', sure:'Нажмите ещё раз, чтобы стереть прогресс', best:'Рекорд', menu:'Меню', undo:'Отменить', again:'Пройти ещё раз', 
     subtitle:'Сборщик самоцветов',
     level:'Уровень', score:'Очки', moves:'Ходы', restart:'Начать уровень заново',
@@ -143,7 +164,8 @@ const T = k => I18N[lang][k];
 // ===== الروابط والموسيقى =====
 const YT_URL = 'https://www.youtube.com/@GreenFoxMusic';
 const TG_URL = 'https://t.me/GreenFoxMusic';
-const MUSIC_TRACKS = ['music/east-and-west.m4a', 'music/moonlight.m4a', 'music/green-fox-march.m4a'];
+const MUSIC_TRACKS = ['music/east-and-west.m4a', 'music/moonlight.m4a', 'music/green-fox-march.m4a', 'music/fox-land.m4a'];
+const MENU_TRACK = 3;   // fox-land للقائمة والخريطة
 
 // ===== الحالة =====
 const LEVEL_COUNT = 50;
@@ -160,7 +182,7 @@ const inTg = !!(tg && tg.platform && tg.platform !== 'unknown');
 let lvl = 0, board = [], rows = 0, cols = 0;
 let px = 0, py = 0, fx = 0, fy = 0;
 let portalPos = {}, gemBit = [], gemTotal = 0, gemsLeft = 0, par = 0;
-let levelScore = 0, moves = 0, total = 0, banked = 0;
+let levelScore = 0, moves = 0;
 let busy = false, over = false, muted = false;
 let run = 0, deathTimer = 0;
 let trail = [], parts = [];
@@ -175,7 +197,7 @@ music.preload = 'auto';
 let musicOn = true, musicIdx = -1;
 
 function syncMusic() {
-  const idx = Math.floor(lvl / 10) % MUSIC_TRACKS.length;
+  const idx = playing() ? Math.floor(lvl / 10) % MUSIC_TRACKS.length : MENU_TRACK;
   if (idx !== musicIdx) {
     musicIdx = idx;
     music.src = MUSIC_TRACKS[idx];
@@ -349,8 +371,11 @@ function generate(i) {
 }
 
 // ===== الحفظ =====
-let save = { lvl: 0, total: 0, best: 0 };
+// لكل مرحلة أفضل نقاط ونجوم، فلا تُحتسب النقاط مرتين عند الإعادة
+const emptySave = best => ({ cur: 0, unlocked: 0, scores: [], stars: [], best });
+let save = emptySave(0);
 let undoStack = [], anim = null, face = 1, moving = 0;
+const totalScore = () => save.scores.reduce((a, v) => a + (v || 0), 0);
 function persist() {
   try { localStorage.setItem('gfSave', JSON.stringify(save)); } catch (e) {}
 }
@@ -358,7 +383,19 @@ function restore() {
   try {
     const d = JSON.parse(localStorage.getItem('gfSave'));
     const num = v => Number.isInteger(v) && v >= 0;
-    if (d && num(d.lvl) && d.lvl < LEVEL_COUNT && num(d.total) && num(d.best)) save = d;
+    const lv = v => num(v) && v < LEVEL_COUNT;
+    if (!d || !num(d.best)) return;
+    if (Array.isArray(d.scores) && Array.isArray(d.stars) && lv(d.cur) && lv(d.unlocked)) {
+      save = d;
+    } else if (lv(d.lvl) && num(d.total)) {
+      // نقل التقدم المحفوظ من النسخة السابقة
+      save = emptySave(d.best);
+      save.cur = save.unlocked = d.lvl;
+      const each = d.lvl ? Math.floor(d.total / d.lvl) : 0;
+      for (let i = 0; i < d.lvl; i++) { save.scores[i] = each; save.stars[i] = 1; }
+      if (d.lvl) save.scores[d.lvl - 1] += d.total - each * d.lvl;
+      persist();
+    }
   } catch (e) {}
 }
 function haptic(kind) {
@@ -370,7 +407,7 @@ function haptic(kind) {
 // ===== المنطق والحالة =====
 function hud() {
   document.getElementById('hLevel').textContent = (lvl + 1) + ' / ' + LEVEL_COUNT;
-  document.getElementById('hScore').textContent = total + levelScore;
+  document.getElementById('hScore').textContent = totalScore() + (save.scores[lvl] === undefined ? levelScore : 0);
   document.getElementById('hMoves').textContent = moves + ' / ' + par;
   document.getElementById('undoBtn').disabled = !undoStack.length || busy || over;
 }
@@ -449,17 +486,18 @@ function levelComplete() {
   const bonus = Math.max(0, par + 3 - moves) * 100;
   const pts = levelScore + bonus;
   const stars = moves <= par ? 3 : moves <= par + 2 ? 2 : 1;
-  total += pts;
-  banked = pts;
+  save.scores[lvl] = Math.max(save.scores[lvl] || 0, pts);
+  save.stars[lvl] = Math.max(save.stars[lvl] || 0, stars);
+  const levelPts = levelScore;
   levelScore = 0;
   const last = lvl === LEVEL_COUNT - 1;
-  save.best = Math.max(save.best, total);
-  save.lvl = last ? 0 : lvl + 1;
-  save.total = last ? 0 : total;
+  save.best = Math.max(save.best, totalScore());
+  save.cur = last ? lvl : lvl + 1;
+  save.unlocked = Math.max(save.unlocked, save.cur);
   persist();
   hud();
   SFX.win(); haptic('success');
-  overlayData = { last, stars, levelPts: pts - bonus, bonus };
+  overlayData = { last, stars, levelPts, bonus };
   renderOverlay();
   document.getElementById('overlay').classList.add('show');
 }
@@ -472,10 +510,12 @@ function renderOverlay() {
   document.getElementById('oText').textContent =
     T('lvlPts') + ': ' + o.levelPts + '\n' +
     T('bonus') + ': ' + o.bonus + '\n' +
-    T('total') + ': ' + total;
-  document.getElementById('nextBtn').textContent = o.last ? T('replay') : T('next');
+    T('total') + ': ' + totalScore();
+  document.getElementById('nextBtn').textContent = o.last ? T('map') : T('next');
   document.getElementById('shareBtn').textContent = T('share');
   document.getElementById('againBtn').textContent = T('again');
+  document.getElementById('overlayMapBtn').textContent = T('map');
+  document.getElementById('overlayMapBtn').classList.toggle('hidden', o.last);
 }
 
 function hideOverlay() { document.getElementById('overlay').classList.remove('show'); overlayData = null; }
@@ -483,27 +523,67 @@ function hideOverlay() { document.getElementById('overlay').classList.remove('sh
 // ===== الشاشات =====
 const playing = () => !document.getElementById('game').classList.contains('hidden');
 let confirmNew = false;
+const hasProgress = () => save.unlocked > 0 || save.scores.length > 0;
+
+function showScreen(name) {
+  ['menu', 'map', 'game'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== name));
+}
+function leaveLevel() {
+  run++; clearTimeout(deathTimer); busy = false;
+  hideOverlay();
+}
 function renderMenu() {
-  const started = save.lvl > 0 || save.total > 0;
-  document.getElementById('playBtn').textContent = started ? T('cont') + ' ' + (save.lvl + 1) : T('play');
+  document.getElementById('playBtn').textContent = hasProgress() ? T('cont') + ' ' + (save.cur + 1) : T('play');
   const nb = document.getElementById('newBtn');
   nb.textContent = confirmNew ? T('sure') : T('fresh');
-  nb.classList.toggle('hidden', !started);
+  nb.classList.toggle('hidden', !hasProgress());
   document.getElementById('bestLine').textContent = save.best ? T('best') + ': ' + save.best : '';
 }
-function showMenu() {
-  run++; clearTimeout(deathTimer); busy = false;
-  confirmNew = false;
-  hideOverlay();
-  document.getElementById('game').classList.add('hidden');
-  document.getElementById('menu').classList.remove('hidden');
-  renderMenu();
+function renderMap() {
+  const box = document.getElementById('levels');
+  box.textContent = '';
+  let grid;
+  for (let i = 0; i < LEVEL_COUNT; i++) {
+    if (i % 10 === 0) {
+      const h = document.createElement('h3');
+      h.textContent = T('stage') + ' ' + (i + 1) + ' – ' + (i + 10);
+      grid = document.createElement('div');
+      grid.className = 'grid';
+      box.append(h, grid);
+    }
+    const b = document.createElement('button');
+    const locked = i > save.unlocked, n = save.stars[i] || 0;
+    b.textContent = locked ? '🔒' : i + 1;
+    b.disabled = locked;
+    b.setAttribute('aria-label', T('level') + ' ' + (i + 1));
+    if (!locked) {
+      const small = document.createElement('small');
+      small.textContent = '★'.repeat(n) + '☆'.repeat(3 - n);
+      b.append(small);
+      b.addEventListener('click', () => startLevel(i));
+    }
+    if (n) b.classList.add('done');
+    if (i === save.cur) b.classList.add('current');
+    grid.append(b);
+  }
+  const stars = save.stars.reduce((a, v) => a + (v || 0), 0);
+  document.getElementById('mapInfo').textContent =
+    '★ ' + stars + ' / ' + LEVEL_COUNT * 3 + '  •  ' + T('score') + ': ' + totalScore();
 }
-function startGame() {
-  document.getElementById('menu').classList.add('hidden');
-  document.getElementById('game').classList.remove('hidden');
-  total = save.total;
-  loadLevel(save.lvl);
+function showMenu() {
+  leaveLevel(); confirmNew = false;
+  showScreen('menu'); renderMenu(); syncMusic();
+}
+function showMap() {
+  leaveLevel();
+  showScreen('map'); renderMap(); syncMusic();
+  const cur = document.querySelector('#levels .current');
+  if (cur) cur.scrollIntoView({ block: 'center' });
+}
+function startLevel(i) {
+  save.cur = i; persist();
+  showScreen('game');
+  loadLevel(i);
 }
 
 function openLink(url) {
@@ -513,7 +593,7 @@ function openLink(url) {
 }
 
 function shareScore() {
-  const text = T('shareText').replace('{p}', total);
+  const text = T('shareText').replace('{p}', totalScore());
   const gameUrl = location.origin + location.pathname;
   openLink('https://t.me/share/url?url=' + encodeURIComponent(gameUrl) + '&text=' + encodeURIComponent(text));
 }
@@ -772,7 +852,6 @@ function applyLang() {
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   document.querySelectorAll('[data-t]').forEach(el => el.textContent = T(el.dataset.t));
   const set = (id, text) => document.getElementById(id).textContent = text;
-  set('menuBtn', '☰ ' + T('menu'));
   set('undoBtn', '↶ ' + T('undo'));
   set('restartBtn', '⟳');
   document.getElementById('restartBtn').title = T('restart');
@@ -781,7 +860,12 @@ function applyLang() {
   document.getElementById('muteBtn').classList.toggle('off', muted);
   document.getElementById('musicBtn').classList.toggle('off', !musicOn);
   document.querySelectorAll('button.lang').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+  set('mapBtn', '🗺 ' + T('map'));
+  set('toMapBtn', '🗺 ' + T('map'));
+  set('backBtn', T('back'));
+  document.getElementById('mapMusicBtn').classList.toggle('off', !musicOn);
   renderMenu();
+  if (!document.getElementById('map').classList.contains('hidden')) renderMap();
   renderOverlay();
   if (cols) { hud(); resize(); }
 }
@@ -794,12 +878,16 @@ function setLang(l) {
 
 const on = (id, fn) => document.getElementById(id).addEventListener('click', fn);
 document.querySelectorAll('button.lang').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
-on('playBtn', startGame);
+on('playBtn', () => startLevel(save.cur));
+on('mapBtn', showMap);
 on('newBtn', () => {
   if (!confirmNew) { confirmNew = true; renderMenu(); return; }
-  save.lvl = 0; save.total = 0; persist(); startGame();
+  save = emptySave(save.best); persist(); startLevel(0);
 });
-on('menuBtn', showMenu);
+on('backBtn', showMenu);
+on('toMapBtn', showMap);
+on('overlayMapBtn', showMap);
+on('mapMusicBtn', toggleMusic);
 on('undoBtn', undo);
 on('restartBtn', () => loadLevel(lvl));
 on('muteBtn', () => {
@@ -811,14 +899,10 @@ on('musicBtn', toggleMusic);
 on('ytBtn', () => openLink(YT_URL));
 on('tgBtn', () => openLink(TG_URL));
 on('nextBtn', () => {
-  if (overlayData && overlayData.last) total = 0;
-  loadLevel(save.lvl);
+  if (overlayData && overlayData.last) showMap();
+  else startLevel(save.cur);
 });
-on('againBtn', () => {          // إعادة مرحلة مكتملة تسحب نقاطها
-  total -= banked;
-  save.lvl = lvl; save.total = total; persist();
-  loadLevel(lvl);
-});
+on('againBtn', () => startLevel(lvl));
 on('shareBtn', shareScore);
 
 // iPad وأجهزة اللمس: تشغيل الموسيقى بعد أول تفاعل للمستخدم
@@ -847,6 +931,7 @@ document.addEventListener('visibilitychange', () => {
   try { muted = localStorage.getItem('gfMute') === '1'; } catch (e) {}
   restore();
   applyLang();
+  syncMusic();
   if (tg && inTg && tg.isVersionAtLeast('6.1')) { tg.setHeaderColor('#2a170b'); tg.setBackgroundColor('#1c0f07'); }
   window.addEventListener('resize', resize);
   requestAnimationFrame(render);
