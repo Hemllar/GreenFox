@@ -33,15 +33,25 @@ button.music-on{border-color:#a855f7;color:#e9d5ff}
 #overlay h2{color:#fbbf24;text-shadow:0 0 10px #fbbf24}
 #overlay p{color:#cbd5e1;font-size:15px;line-height:1.8;white-space:pre-line}
 .hidden{display:none!important}
-body::before{
-  content:"";
-  position:fixed;
-  top:0;right:0;bottom:0;left:0;
-  z-index:-1;
-  background-image:linear-gradient(rgba(7,11,20,.80),rgba(7,11,20,.80)),url("bg.jpg");
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: #070b14;
+  position: relative;
+  overflow-x: hidden;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(7, 11, 20, .80), rgba(7, 11, 20, .80)),
+    url("bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  -webkit-background-size: cover;
 }
 </style>
 </head>
