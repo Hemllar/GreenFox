@@ -8,8 +8,43 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#070b14;color:#e6fff5;font-family:Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-.app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));overflow:auto}
+html{height:100%;background:#070b14}
+body{
+  height:100%;
+  margin:0;
+  background:transparent;
+  color:#e6fff5;
+  font-family:Tahoma,"Segoe UI",Arial,sans-serif;
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background-image:
+    linear-gradient(rgba(7,11,20,.80),rgba(7,11,20,.80)),
+    url("bg.jpg");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  -webkit-background-size:cover;
+}
+.app{
+  position:relative;
+  z-index:1;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));
+  overflow:auto;
+}
 .brand{text-align:center}
 .brand h1{font-size:22px;letter-spacing:.5px;color:#39ff88;text-shadow:0 0 12px rgba(57,255,136,.45)}
 .brand span{font-size:13px;color:#94a3b8}
@@ -33,16 +68,6 @@ button.music-on{border-color:#a855f7;color:#e9d5ff}
 #overlay h2{color:#fbbf24;text-shadow:0 0 10px #fbbf24}
 #overlay p{color:#cbd5e1;font-size:15px;line-height:1.8;white-space:pre-line}
 .hidden{display:none!important}
-body::before{
-  content:"";
-  position:fixed;
-  top:0;right:0;bottom:0;left:0;
-  z-index:-1;
-  background-image:linear-gradient(rgba(7,11,20,.80),rgba(7,11,20,.80)),url("bg.jpg");
-  background-size:cover;
-  background-position:center;
-  background-repeat:no-repeat;
-}
 </style>
 </head>
 <body>
