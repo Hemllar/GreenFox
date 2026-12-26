@@ -1,15 +1,42 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Green Fox Music: Gem Collector</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#070b14;color:#e6fff5;font-family:Tahoma,"Segoe UI",Arial,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
-.app{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));overflow:auto}
+html{height:100%;background:#070b14}
+body{
+  height:100%;
+  margin:0;
+  background:transparent;
+  color:#e6fff5;
+  font-family:Tahoma,"Segoe UI",Arial,sans-serif;
+  overflow:hidden;
+  user-select:none;
+  -webkit-user-select:none;
+  position:relative;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background-image:
+    linear-gradient(rgba(7,11,20,.80),rgba(7,11,20,.80)),
+    url("bg.jpg");
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  -webkit-background-size:cover;
+}
+.app{
+  position:relative;
+  z-index:1;
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));
+  overflow:auto;
+}
 .brand{text-align:center}
 .brand h1{font-size:22px;letter-spacing:.5px;color:#39ff88;text-shadow:0 0 12px rgba(57,255,136,.45)}
 .brand span{font-size:13px;color:#94a3b8}
@@ -33,76 +60,7 @@ button.music-on{border-color:#a855f7;color:#e9d5ff}
 #overlay h2{color:#fbbf24;text-shadow:0 0 10px #fbbf24}
 #overlay p{color:#cbd5e1;font-size:15px;line-height:1.8;white-space:pre-line}
 .hidden{display:none!important}
-body {
-  margin: 0;
-  min-height: 100vh;
-  background-color: #070b14;
-  position: relative;
-  overflow-x: hidden;
-}
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(rgba(7, 11, 20, .80), rgba(7, 11, 20, .80)),
-    url("bg.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  -webkit-background-size: cover;
-}
 </style>
-</head>
-<body>
-<div class="app">
-
-<div class="brand">
-  <h1>Green Fox Music</h1>
-  <span data-t="subtitle"></span>
-</div>
-
-<div class="hud">
-  <div><span data-t="level"></span><b id="hLevel">1 / 50</b></div>
-  <div class="score"><span data-t="score"></span><b id="hScore">0</b></div>
-  <div><span data-t="moves"></span><b id="hMoves">0</b></div>
-</div>
-
-<div id="boardWrap">
-  <canvas id="board"></canvas>
-  <div id="overlay">
-    <h2 id="oTitle"></h2>
-    <p id="oText"></p>
-    <div class="controls">
-      <button id="nextBtn"></button>
-      <button id="shareBtn" class="hidden"></button>
-      <button id="replayBtn" class="hidden"></button>
-    </div>
-  </div>
-</div>
-
-<div class="controls">
-  <button id="restartBtn" class="danger"></button>
-  <button id="muteBtn"></button>
-</div>
-
-<div class="controls">
-  <button id="ytBtn" class="social"></button>
-  <button id="tgBtn" class="social"></button>
-  <button id="musicBtn" class="music-on"></button>
-</div>
-
-<div class="controls">
-  <button class="lang" data-lang="ar">AR</button>
-  <button class="lang" data-lang="en">EN</button>
-  <button class="lang" data-lang="ru">RU</button>
-</div>
-<div class="hint" data-t="hint"></div>
-
-</div>
-
-<script>
 // ===== الترجمات =====
 const I18N = {
   ar: {
