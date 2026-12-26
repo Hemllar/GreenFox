@@ -60,6 +60,8 @@ button.lang.active{background:var(--gold);color:#2a170b}
 #rPanel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
 .song{font-size:14px;color:var(--gold);direction:ltr}
 #rhythm>.song{background:rgba(30,15,6,.8);border-radius:20px;padding:2px 14px}
+#rSongs button{direction:ltr}
+#rSongs button.picked{background:var(--gold);color:#2a170b;font-weight:bold}
 button.world2{background:linear-gradient(#b7842f,#6f4a14);border-color:#ffe0a3;font-weight:bold}
 .hint{font-size:11px;color:#c3aa85;text-align:center;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(15,8,3,.68);padding:20px}
@@ -94,7 +96,7 @@ button.world2{background:linear-gradient(#b7842f,#6f4a14);border-color:#ffe0a3;f
 
 <div id="rhythm" class="screen hidden">
   <div class="mapHead"><button id="rBack"></button><h2 data-t="rhythm"></h2><button id="rPause">⏸</button></div>
-  <div class="song">Fox Land · Green Fox Music</div>
+  <div class="song" id="rSong"></div>
   <div class="hud">
     <div><span data-t="score"></span><b id="rScore">0</b></div>
     <div class="score"><span data-t="combo"></span><b id="rCombo">0</b></div>
@@ -104,6 +106,7 @@ button.world2{background:linear-gradient(#b7842f,#6f4a14);border-color:#ffe0a3;f
     <canvas id="rCanvas"></canvas>
     <div id="rPanel"><div class="card">
       <h2 id="rTitle"></h2><div id="rStars" class="song"></div><p id="rText"></p>
+      <div class="row" id="rSongs"><button data-song="fox">Fox Land</button><button data-song="chicken">Run Chicken</button></div>
       <div class="row"><button id="rEasy" class="primary"></button><button id="rNormal"></button><button id="rResume" class="primary"></button></div>
       <div class="row" id="rSync"><button id="rEarlier">−</button><span id="rOffset" style="align-self:center;font-size:13px"></span><button id="rLater">+</button></div>
     </div></div>
@@ -1113,7 +1116,13 @@ document.addEventListener('visibilitychange', () => {
 
 // ===================== إيقاع الثعلب =====================
 // النغمات مستخرجة من تحليل fox-land.m4a: [الزمن بالمللي ثانية، رقم الوتر]
-const CHART = {"easy":[[6258,2],[7605,2],[8557,3],[10403,3],[11233,1],[12132,1],[14327,2],[15244,1],[16173,3],[17543,0],[18913,3],[19830,2],[20747,0],[22117,3],[23487,1],[24404,1],[25774,3],[27144,0],[28061,2],[29896,2],[30801,3],[32624,1],[33541,2],[34447,1],[35719,0],[36626,0],[37988,1],[39706,0],[40612,1],[41517,0],[43456,1],[44257,2],[45279,3],[46986,1],[47903,3],[48808,2],[50631,2],[51537,0],[52454,3],[53359,2],[54729,2],[55635,3],[57458,3],[58363,1],[59733,2],[61092,2],[61997,3],[63367,3],[64726,2],[66096,2],[67001,3],[67907,2],[69730,2],[70634,1],[71993,0],[73352,2],[74269,3],[75627,2],[76986,2],[77891,3],[78797,2],[80608,2],[81525,3],[82884,2],[84242,3],[85148,2],[86506,0],[87412,1],[88317,3],[89223,3],[91475,1],[92381,3],[93286,3]],"normal":[[6258,2],[6943,0],[7790,1],[8557,3],[9253,1],[10403,3],[10913,2],[12132,1],[12725,3],[13862,0],[14663,2],[15488,1],[16173,3],[17543,0],[18228,0],[18913,3],[19830,2],[20747,0],[21653,1],[22570,1],[23487,0],[24404,1],[25321,0],[26227,1],[27144,0],[28061,2],[28979,1],[29896,2],[30801,3],[31718,1],[32624,1],[33309,3],[34447,1],[35039,2],[35719,0],[36626,0],[37306,1],[37988,1],[38666,2],[39706,0],[40380,0],[41517,3],[42202,1],[43456,1],[44257,2],[45279,3],[45848,1],[46986,1],[47903,3],[48808,2],[49726,2],[50631,3],[51316,3],[52454,2],[53359,2],[54277,1],[55182,3],[56088,3],[56773,1],[57458,3],[58363,1],[59048,0],[59954,0],[61092,2],[61777,2],[62462,1],[63367,3],[64726,2],[65411,2],[66096,3],[67001,3],[67907,2],[68824,3],[69730,2],[70415,0],[71308,0],[71993,2],[73352,2],[74037,1],[74722,2],[75627,2],[76986,3],[77891,3],[78797,2],[79482,0],[80608,2],[81293,1],[81966,1],[82884,2],[84242,3],[84915,2],[85600,2],[86506,0],[87853,1],[88538,1],[89223,3],[90128,3],[91475,1],[92381,3],[93286,3],[93971,0]]};
+const SONGS = {
+  fox:     { name: 'Fox Land', file: 'music/fox-land.m4a', chart: {"easy":[[6258,2],[7605,2],[8557,3],[10403,3],[11233,1],[12132,1],[14327,2],[15244,1],[16173,3],[17543,0],[18913,3],[19830,2],[20747,0],[22117,3],[23487,1],[24404,1],[25774,3],[27144,0],[28061,2],[29896,2],[30801,3],[32624,1],[33541,2],[34447,1],[35719,0],[36626,0],[37988,1],[39706,0],[40612,1],[41517,0],[43456,1],[44257,2],[45279,3],[46986,1],[47903,3],[48808,2],[50631,2],[51537,0],[52454,3],[53359,2],[54729,2],[55635,3],[57458,3],[58363,1],[59733,2],[61092,2],[61997,3],[63367,3],[64726,2],[66096,2],[67001,3],[67907,2],[69730,2],[70634,1],[71993,0],[73352,2],[74269,3],[75627,2],[76986,2],[77891,3],[78797,2],[80608,2],[81525,3],[82884,2],[84242,3],[85148,2],[86506,0],[87412,1],[88317,3],[89223,3],[91475,1],[92381,3],[93286,3]],"normal":[[6258,2],[6943,0],[7790,1],[8557,3],[9253,1],[10403,3],[10913,2],[12132,1],[12725,3],[13862,0],[14663,2],[15488,1],[16173,3],[17543,0],[18228,0],[18913,3],[19830,2],[20747,0],[21653,1],[22570,1],[23487,0],[24404,1],[25321,0],[26227,1],[27144,0],[28061,2],[28979,1],[29896,2],[30801,3],[31718,1],[32624,1],[33309,3],[34447,1],[35039,2],[35719,0],[36626,0],[37306,1],[37988,1],[38666,2],[39706,0],[40380,0],[41517,3],[42202,1],[43456,1],[44257,2],[45279,3],[45848,1],[46986,1],[47903,3],[48808,2],[49726,2],[50631,3],[51316,3],[52454,2],[53359,2],[54277,1],[55182,3],[56088,3],[56773,1],[57458,3],[58363,1],[59048,0],[59954,0],[61092,2],[61777,2],[62462,1],[63367,3],[64726,2],[65411,2],[66096,3],[67001,3],[67907,2],[68824,3],[69730,2],[70415,0],[71308,0],[71993,2],[73352,2],[74037,1],[74722,2],[75627,2],[76986,3],[77891,3],[78797,2],[79482,0],[80608,2],[81293,1],[81966,1],[82884,2],[84242,3],[84915,2],[85600,2],[86506,0],[87853,1],[88538,1],[89223,3],[90128,3],[91475,1],[92381,3],[93286,3],[93971,0]]} },
+  chicken: { name: 'Run Chicken Remix', file: 'music/run-chicken-remix.m4a', chart: {"easy":[[7396,3],[8324,3],[9253,2],[10194,1],[11598,3],[12539,3],[13944,2],[15813,3],[16753,3],[17682,0],[19087,3],[20503,2],[21432,2],[22837,3],[24242,2],[25182,2],[26575,1],[27516,0],[28456,0],[30325,1],[31254,0],[32194,0],[34064,2],[34992,2],[36873,3],[37802,2],[39207,1],[41076,1],[42481,3],[43421,0],[45291,0],[46231,2],[48565,3],[49505,2],[50434,0],[51839,1],[52779,2],[53719,1],[55589,0],[56529,0],[57922,2],[59327,0],[60267,0],[61672,2],[63077,0],[64482,0],[65411,2],[66815,1],[67756,1],[68685,3],[69625,1],[71494,1],[72435,2],[74304,2],[75233,1],[76173,2],[77113,1],[78983,1],[79923,0],[82257,3],[83197,3],[84161,1],[85995,3],[86924,1],[87876,3],[89281,3],[90210,0],[91150,1],[92555,0]],"normal":[[6931,2],[7396,3],[8324,3],[8789,0],[9729,2],[10194,1],[11134,3],[12539,3],[13003,2],[13479,2],[13944,0],[15348,3],[15813,3],[16753,1],[17218,2],[17682,3],[19087,3],[20503,2],[20968,2],[21432,0],[22372,3],[22837,3],[24242,2],[25182,2],[26099,1],[26575,1],[27028,0],[27516,0],[28456,2],[29385,0],[30325,1],[31254,0],[32194,0],[33135,1],[33599,1],[34064,2],[34992,2],[35933,1],[36873,2],[37802,2],[38742,0],[39207,1],[39683,1],[41076,3],[41552,1],[42481,1],[43421,0],[44362,0],[44815,1],[45291,0],[46231,0],[48100,3],[48565,3],[49041,2],[49505,2],[50434,0],[50910,1],[51839,1],[52779,2],[53719,1],[54648,0],[55113,0],[55589,3],[57458,1],[57922,0],[58398,1],[59327,0],[60267,0],[60720,1],[61672,0],[62137,0],[63077,3],[64017,0],[64482,0],[65887,3],[66815,1],[67280,1],[67756,0],[68685,1],[69625,1],[70554,2],[71494,1],[71959,1],[72435,2],[74304,2],[74757,0],[75697,1],[76173,2],[77113,1],[77566,2],[78042,2],[78983,1],[79435,0],[81792,3],[82257,3],[82721,2],[83197,3],[84161,3],[85531,2],[85995,3],[86471,3],[86924,1],[88805,2],[89281,3],[89745,3],[90686,0],[91150,1],[92555,0],[93019,0]]} }
+};
+// لكل وتر شكل: دجاجة، ألماسة، أكورديون، غيتار
+const NOTE_ICONS = ['🐔', '💎', '🪗', '🎸'];
+let song = 'fox';
 const SONG_END = 95;                       // ثانية: طول المقطع
 const APPROACH = 2.4;                      // زمن نزول النغمة
 const LANE_COLORS = ['#ffd35a', '#7fc96f', '#35b8e8', '#e9785c'];
@@ -1142,11 +1151,14 @@ function renderRhythm() {
   const show = (id, on) => document.getElementById(id).classList.toggle('hidden', !on);
   show('rResume', rMode === 'pause');
   const choose = rMode === 'intro' || rMode === 'end' || rMode === 'error';
+  set('rSong', SONGS[song].name + ' · Green Fox Music');
+  show('rSongs', choose);
+  document.querySelectorAll('#rSongs button').forEach(b => b.classList.toggle('picked', b.dataset.song === song));
   show('rEasy', choose); show('rNormal', choose); show('rSync', rMode !== 'loading');
   set('rStars', rMode === 'end' ? '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars) : '');
   set('rTitle', rMode === 'pause' ? T('paused') : rMode === 'end' ? T('result') : T('rhythm'));
   set('rText', rMode === 'loading' ? T('loading') : rMode === 'error' ? T('failed')
-    : rMode === 'end' ? T('score') + ': ' + R.score + '\n' + T('accuracy') + ': ' + R.acc + '%\n' + T('record') + ': ' + rBest[R.level]
+    : rMode === 'end' ? T('score') + ': ' + R.score + '\n' + T('accuracy') + ': ' + R.acc + '%\n' + T('record') + ': ' + rBest[R.key]
     : T('how'));
 }
 
@@ -1173,12 +1185,12 @@ function leaveRhythm() { stopSong(); showMenu(); }
 function startSong(level) {
   stopSong();
   const myRun = run;
-  R = { level, notes: CHART[level].map(([t, lane]) => ({ t: t / 1000, lane, done: false })),
+  R = { level, key: song === 'fox' ? level : song + '-' + level, notes: SONGS[song].chart[level].map(([t, lane]) => ({ t: t / 1000, lane, done: false })),
         score: 0, combo: 0, points: 0, judged: 0, stars: 0, acc: 0, next: 0,
         clock: 0, stamp: 0, text: '', textAt: -9, flash: [-9, -9, -9, -9] };
   rMode = 'loading'; renderRhythm(); rHud();
   audio();                                // يفتح صوت المؤثرات ضمن لمسة المستخدم
-  music.src = 'music/fox-land.m4a'; music.loop = false; music.volume = 0.8;
+  music.src = SONGS[song].file; music.loop = false; music.volume = 0.8;
   const p = music.play();
   if (p && p.catch) p.catch(() => { if (myRun === run) { rMode = 'error'; renderRhythm(); } });
   music.addEventListener('playing', () => {
@@ -1235,7 +1247,7 @@ function rTick() {
 function finishSong() {
   R.acc = Math.round(R.points / R.notes.length * 100);
   R.stars = R.acc >= 90 ? 3 : R.acc >= 70 ? 2 : R.acc >= 45 ? 1 : 0;
-  rBest[R.level] = Math.max(rBest[R.level] || 0, R.score);
+  rBest[R.key] = Math.max(rBest[R.key] || 0, R.score);
   try { localStorage.setItem('gfRhythm2', JSON.stringify(rBest)); } catch (e) {}
   music.pause();
   rMode = 'end'; renderRhythm(); SFX.win();
@@ -1265,6 +1277,20 @@ function rSize() {
   rg.setTransform(d, 0, 0, d, 0, 0);
 }
 
+function noteIcon(lane, x, y, rad) {
+  g.save();
+  g.shadowColor = LANE_COLORS[lane]; g.shadowBlur = 12;
+  disc('#2a170b', x, y, rad);
+  g.shadowBlur = 0;
+  g.strokeStyle = LANE_COLORS[lane]; g.lineWidth = 3;
+  g.beginPath(); g.arc(x, y, rad, 0, Math.PI * 2); g.stroke();
+  g.fillStyle = '#fff';
+  g.font = Math.round(rad * 1.25) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(NOTE_ICONS[lane], x, y + rad * 0.07);
+  g.restore();
+}
+
 function rDraw(now) {
   const w = rc.clientWidth, h = rc.clientHeight, lw = w / 4, line = h - Math.max(70, h * 0.17);
   const boardCtx = g, boardCell = cell;
@@ -1278,15 +1304,15 @@ function rDraw(now) {
     const rad = Math.min(lw * 0.32, 34);
     g.strokeStyle = LANE_COLORS[i]; g.lineWidth = lit ? 6 : 3;
     g.beginPath(); g.arc(x, line, rad, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 0.3; g.fillStyle = '#fff'; g.font = Math.round(rad) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(NOTE_ICONS[i], x, line); g.globalAlpha = 1; g.textBaseline = 'alphabetic';
   }
   if (R) {
     for (const n of R.notes) {
       const dt = n.t - now;
       if (n.done || dt > APPROACH) continue;
       const x = (n.lane + 0.5) * lw, y = line - dt / APPROACH * line, rad = Math.min(lw * 0.27, 28);
-      disc(LANE_COLORS[n.lane], x, y, rad);
-      disc('#2a170b', x, y, rad * 0.55);
-      disc(LANE_COLORS[n.lane], x, y, rad * 0.22);
+      noteIcon(n.lane, x, y, rad * 1.15);
     }
     const age = now - R.textAt;
     if (age >= 0 && age < 0.5) {
@@ -1322,6 +1348,11 @@ on('mapRhythmBtn', showRhythm);
 on('rBack', leaveRhythm);
 on('rPause', pauseSong);
 on('rResume', resumeSong);
+document.querySelectorAll('#rSongs button').forEach(b => b.addEventListener('click', () => {
+  song = b.dataset.song;
+  if (rMode === 'end') { rMode = 'intro'; R = null; rHud(); }
+  renderRhythm(); rDraw(0);
+}));
 on('rEasy', () => startSong('easy'));
 on('rNormal', () => startSong('normal'));
 on('rEarlier', () => nudge(-20));
