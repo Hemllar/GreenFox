@@ -83,6 +83,7 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
 .item b{font-size:14px}
 .item button{width:100%;font-size:13px}
 #shopBalance{font-size:15px;color:var(--gold)}
+button.listen{background:linear-gradient(#c4302b,#7d1a17);border-color:#ff9d98;font-weight:bold}
 .hint{font-size:11px;color:#c3aa85;text-align:center;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(15,8,3,.68);padding:20px}
 #overlay.show{display:flex}
@@ -128,6 +129,7 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
       <h2 id="rTitle"></h2><div id="rStars" class="song"></div><p id="rText"></p>
       <div class="row" id="rSongs"><button data-song="fox">Fox Land</button><button data-song="chicken">Run Chicken</button><button data-song="march">Green Fox March</button><button data-song="east">East and West</button></div>
       <div class="row"><button id="rEasy" class="primary"></button><button id="rNormal"></button><button id="rResume" class="primary"></button></div>
+      <button id="rListen" class="listen"></button>
       <button id="rBattle" class="battle"></button>
       <div class="row" id="rSync"><button id="rEarlier">−</button><span id="rOffset" style="align-self:center;font-size:13px"></span><button id="rLater">+</button></div>
     </div></div>
@@ -147,6 +149,7 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
     <div id="bPanel"><div class="card">
       <h2 id="bTitle"></h2><p id="bText"></p>
       <div class="row"><button id="bGo" class="primary"></button><button id="bPlayMusic" class="world2"></button></div>
+      <button id="bListen" class="listen"></button>
     </div></div>
   </div>
   <button id="bFire" class="battle"></button>
@@ -164,6 +167,7 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
     <div id="qPanel"><div class="card">
       <h2 id="qTitle"></h2><p id="qText"></p>
       <div class="row"><button id="qGo" class="primary"></button></div>
+      <button id="qListen" class="listen"></button>
     </div></div>
   </div>
 </div>
@@ -211,12 +215,13 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
 // ===== الترجمات =====
 const I18N = {
   ar: {
+    newGame:'فُتحت لعبة جديدة', listen:'استمع كاملة على يوتيوب',
     shop:'متجر الثعلب', s_none:'الثعلب الأصلي', s_hat:'القبعة', s_phones:'السماعات', s_crown:'تاج الملك', buy:'اشترِ', confirmBuy:'اضغط للتأكيد', wear:'ارتدِ', wearing:'يرتديه الآن', missing:'ينقصك {n} 🎵',
     runner:'سباق الثعلب', collected:'النوتات', timeLeft:'الوقت', runGo:'انطلق', runIntro:'اضغط يمين أو يسار الشاشة لتغيير المسار. تجنّب الفخاخ، واجمع النوتات. كل آلة موسيقية = 10 نوتات. ما تجمعه يُضاف إلى رصيد المعركة', runWon:'وصلت إلى خط النهاية! 🏁', runLost:'وقعت في الفخ', runGot:'جمعت', runBest:'أفضل سباق', runBalance:'رصيدك',
     king:'الديك الملك 👑',
     rockets:'الصواريخ', toRockets:'معزوفات نحو 10 صواريخ',
     battle:'معركة الثعلب', ammo:'النوتات', round:'الجولة', lives:'القلوب', earned:'ربحت', fire:'🎸 أطلق النوتات', go:'ابدأ المعركة', nextRound:'الجولة التالية', retry:'أعد المحاولة', earn:'اعزف واربح نوتات', intro:'الديك يرمي البيض! اسحب الثعلب لتتفاداه، واضغط زر الإطلاق. الصواريخ تنطلق أولاً وكل صاروخ بقوة 5 نوتات. كل نوتة تُخصم من رصيدك، ويمكنها تحطيم البيض', need:'تحتاج إلى {n} نوتة على الأقل. اعزف أغنية لتجمعها', won:'انتصرت في الجولة!', champion:'بطل الغابة! 🏆', championText:'هزمت الديوك الأربعة وتُوّج الثعلب ملكاً', lost:'فاز الديك', noAmmo:'نفدت نوتاتك', bonus2:'مكافأة',
-    rhythm:'إيقاع الثعلب', combo:'متتالية', accuracy:'الدقة', easy:'سهل', normal:'عادي', resume:'متابعة', paused:'إيقاف مؤقت', locked:'يُفتح بعد المرحلة 50', how:'المس الوتر حين تصل النغمة إلى الخط', loading:'جارٍ تحميل الأغنية…', failed:'تعذّر تشغيل الأغنية. تحقق من الاتصال وحاول مجدداً', sync:'التوقيت', perfect:'ممتاز', good:'جيد', miss:'فاتتك', result:'النتيجة', record:'أفضل نتيجة',
+    rhythm:'إيقاع الثعلب', combo:'متتالية', accuracy:'الدقة', easy:'سهل', normal:'عادي', resume:'متابعة', paused:'إيقاف مؤقت', how:'المس الوتر حين تصل النغمة إلى الخط', loading:'جارٍ تحميل الأغنية…', failed:'تعذّر تشغيل الأغنية. تحقق من الاتصال وحاول مجدداً', sync:'التوقيت', perfect:'ممتاز', good:'جيد', miss:'فاتتك', result:'النتيجة', record:'أفضل نتيجة',
     hintBtn:'تلميح',
     tipMove:'اسحب ليتحرك الثعلب، فينزلق حتى يصطدم. اجمع كل الجواهر',
     tipSpike:'الأشواك الحمراء خطر، تجنّبها',
@@ -239,12 +244,13 @@ const I18N = {
     shareText:'حصلت على {p} نقطة في Green Fox Music: جامع الجواهر!'
   },
   en: {
+    newGame:'New game unlocked', listen:'Full song on YouTube',
     shop:'Fox Shop', s_none:'Original fox', s_hat:'Hat', s_phones:'Headphones', s_crown:'King crown', buy:'Buy', confirmBuy:'Tap to confirm', wear:'Wear', wearing:'Wearing', missing:'{n} 🎵 short',
     runner:'Fox Run', collected:'Notes', timeLeft:'Time', runGo:'Run!', runIntro:'Tap the right or left side of the screen to change lane. Avoid the traps and collect notes. Each instrument = 10 notes. Everything you collect goes to your battle balance', runWon:'You reached the finish! 🏁', runLost:'Caught in a trap', runGot:'Collected', runBest:'Best run', runBalance:'Balance',
     king:'The Rooster King 👑',
     rockets:'Rockets', toRockets:'songs towards 10 rockets',
     battle:'Fox Battle', ammo:'Notes', round:'Round', lives:'Hearts', earned:'Earned', fire:'🎸 Shoot notes', go:'Start battle', nextRound:'Next round', retry:'Try again', earn:'Play to earn notes', intro:'The rooster is throwing eggs! Drag the fox to dodge and hold the shoot button. Rockets fire first, each as strong as 5 notes. Each note costs one from your balance and can break eggs', need:'You need at least {n} notes. Play a song to earn them', won:'Round won!', champion:'Forest champion! 🏆', championText:'You beat all four roosters', lost:'The rooster wins', noAmmo:'You ran out of notes', bonus2:'Bonus',
-    rhythm:'Fox Rhythm', combo:'Combo', accuracy:'Accuracy', easy:'Easy', normal:'Normal', resume:'Resume', paused:'Paused', locked:'Unlocks after level 50', how:'Tap the string when the note reaches the line', loading:'Loading the song…', failed:'The song could not play. Check the connection and try again', sync:'Timing', perfect:'Perfect', good:'Good', miss:'Miss', result:'Result', record:'Best',
+    rhythm:'Fox Rhythm', combo:'Combo', accuracy:'Accuracy', easy:'Easy', normal:'Normal', resume:'Resume', paused:'Paused', how:'Tap the string when the note reaches the line', loading:'Loading the song…', failed:'The song could not play. Check the connection and try again', sync:'Timing', perfect:'Perfect', good:'Good', miss:'Miss', result:'Result', record:'Best',
     hintBtn:'Hint',
     tipMove:'Swipe to move. The fox slides until it hits something. Collect every gem',
     tipSpike:'Red spikes are deadly, avoid them',
@@ -267,12 +273,13 @@ const I18N = {
     shareText:'I scored {p} points in Green Fox Music: Gem Collector!'
   },
   ru: {
+    newGame:'Открыта новая игра', listen:'Вся песня на YouTube',
     shop:'Лавка лиса', s_none:'Обычный лис', s_hat:'Шляпа', s_phones:'Наушники', s_crown:'Корона', buy:'Купить', confirmBuy:'Нажмите ещё раз', wear:'Надеть', wearing:'Надето', missing:'Не хватает {n} 🎵',
     runner:'Бег лиса', collected:'Ноты', timeLeft:'Время', runGo:'Вперёд!', runIntro:'Касайтесь правой или левой части экрана, чтобы менять дорожку. Обходите ловушки и собирайте ноты. Каждый инструмент = 10 нот. Всё собранное идёт в запас для битвы', runWon:'Вы добежали до финиша! 🏁', runLost:'Попались в ловушку', runGot:'Собрано', runBest:'Лучший забег', runBalance:'Запас',
     king:'Король петухов 👑',
     rockets:'Ракеты', toRockets:'песни до 10 ракет',
     battle:'Битва лиса', ammo:'Ноты', round:'Раунд', lives:'Жизни', earned:'Получено', fire:'🎸 Стрелять нотами', go:'Начать бой', nextRound:'Следующий раунд', retry:'Ещё раз', earn:'Играть и копить ноты', intro:'Петух бросает яйца! Двигайте лиса пальцем и держите кнопку огня. Сначала летят ракеты, каждая как 5 нот. Каждая нота тратится из запаса и может разбить яйцо', need:'Нужно минимум {n} нот. Сыграйте песню', won:'Раунд выигран!', champion:'Чемпион леса! 🏆', championText:'Вы победили всех четырёх петухов', lost:'Петух победил', noAmmo:'Ноты закончились', bonus2:'Бонус',
-    rhythm:'Ритм лиса', combo:'Комбо', accuracy:'Точность', easy:'Легко', normal:'Нормально', resume:'Продолжить', paused:'Пауза', locked:'Откроется после уровня 50', how:'Касайтесь струны, когда нота дойдёт до линии', loading:'Загрузка песни…', failed:'Не удалось включить песню. Проверьте связь', sync:'Тайминг', perfect:'Отлично', good:'Хорошо', miss:'Мимо', result:'Результат', record:'Рекорд',
+    rhythm:'Ритм лиса', combo:'Комбо', accuracy:'Точность', easy:'Легко', normal:'Нормально', resume:'Продолжить', paused:'Пауза', how:'Касайтесь струны, когда нота дойдёт до линии', loading:'Загрузка песни…', failed:'Не удалось включить песню. Проверьте связь', sync:'Тайминг', perfect:'Отлично', good:'Хорошо', miss:'Мимо', result:'Результат', record:'Рекорд',
     hintBtn:'Подсказка',
     tipMove:'Свайпайте: лис скользит до препятствия. Соберите все камни',
     tipSpike:'Красные шипы опасны, обходите их',
@@ -563,10 +570,16 @@ function generate(i) {
 
 // ===== الحفظ =====
 // لكل مرحلة أفضل نقاط ونجوم، فلا تُحتسب النقاط مرتين عند الإعادة
-const emptySave = (best, world2 = false) => ({ cur: 0, unlocked: 0, scores: [], stars: [], best, world2 });
+const emptySave = (best, world2 = false, reached = 0) => ({ cur: 0, unlocked: 0, scores: [], stars: [], best, world2, reached });
 let save = emptySave(0);
 let undoStack = [], anim = null, face = 1, moving = 0;
-const hasWorld2 = () => !!(save.world2 || save.stars[LEVEL_COUNT - 1]);
+// عدد المراحل التي يلزم إنهاؤها لفتح كل لعبة
+const UNLOCK = { rhythm: 5, shop: 5, runner: 10, battle: 20 };
+function progress() {
+  const done = save.world2 || save.stars[LEVEL_COUNT - 1] ? LEVEL_COUNT : 0;
+  return Math.max(done, save.unlocked || 0, save.reached || 0);
+}
+const isOpen = name => progress() >= UNLOCK[name];
 const totalScore = () => save.scores.reduce((a, v) => a + (v || 0), 0);
 function persist() {
   try { localStorage.setItem('gfSave', JSON.stringify(save)); } catch (e) {}
@@ -724,6 +737,7 @@ function levelComplete() {
   save.scores[lvl] = Math.max(save.scores[lvl] || 0, pts);
   save.stars[lvl] = Math.max(save.stars[lvl] || 0, stars);
   const levelPts = levelScore;
+  const before = progress();
   levelScore = 0;
   const last = lvl === LEVEL_COUNT - 1;
   if (last) save.world2 = true;
@@ -733,7 +747,8 @@ function levelComplete() {
   persist();
   hud();
   SFX.win(); haptic('success');
-  overlayData = { last, stars, levelPts, bonus };
+  const opened = ['rhythm', 'runner', 'battle'].filter(n => before < UNLOCK[n] && isOpen(n));
+  overlayData = { last, stars, levelPts, bonus, opened };
   renderOverlay();
   document.getElementById('overlay').classList.add('show');
 }
@@ -746,7 +761,7 @@ function renderOverlay() {
   document.getElementById('oText').textContent =
     T('lvlPts') + ': ' + o.levelPts + '\n' +
     T('bonus') + ': ' + o.bonus + '\n' +
-    T('total') + ': ' + totalScore();
+    T('total') + ': ' + totalScore() + o.opened.map(n => '\n🎉 ' + T('newGame') + ': ' + T(n)).join('');
   document.getElementById('nextBtn').textContent = o.last ? '🎸 ' + T('rhythm') : T('next');
   document.getElementById('shareBtn').textContent = T('share');
   document.getElementById('againBtn').textContent = T('again');
@@ -1162,7 +1177,7 @@ on('playBtn', () => startLevel(save.cur));
 on('mapBtn', showMap);
 on('newBtn', () => {
   if (!confirmNew) { confirmNew = true; renderMenu(); return; }
-  save = emptySave(save.best, hasWorld2()); persist(); startLevel(0);
+  save = emptySave(save.best, save.world2, progress()); persist(); startLevel(0);
 });
 on('backBtn', showMenu);
 on('toMapBtn', showMap);
@@ -1236,7 +1251,7 @@ function inBattle() { return !document.getElementById('battle').classList.contai
 function renderBattle() {
   const set = (id, v) => document.getElementById(id).textContent = v;
   const show = (id, v) => document.getElementById(id).classList.toggle('hidden', !v);
-  set('bBack', T('back')); set('bFire', (rockets > 0 ? '🚀 ' : '') + T('fire')); set('bPlayMusic', '🎵 ' + T('earn'));
+  set('bBack', T('back')); set('bListen', '▶ ' + T('listen')); set('bFire', (rockets > 0 ? '🚀 ' : '') + T('fire')); set('bPlayMusic', '🎵 ' + T('earn'));
   set('bAmmo', ammo); set('bRockets', rockets); set('bRound', (bRound + 1) + ' / ' + ROUNDS.length);
   set('bLives', '❤️'.repeat(B ? B.lives : 5) || '💔');
   document.getElementById('bPanel').classList.toggle('hidden', bMode === 'play');
@@ -1266,7 +1281,7 @@ function battleMusic() {
 }
 function stopBattle() { bRun++; firing = false; B = null; }
 function showBattle() {
-  if (!hasWorld2()) return;
+  if (!isOpen('battle')) return;
   leaveLevel(); stopSong(); stopBattle();
   // نحتفظ بالجولة التي وصل إليها اللاعب إذا خرج ليعزف
   if (bMode === 'champion') bRound = 0;
@@ -1488,6 +1503,7 @@ function inRunner() { return !document.getElementById('runner').classList.contai
 function renderRunner() {
   const set = (id, v) => document.getElementById(id).textContent = v;
   set('qBack', T('back'));
+  set('qListen', '▶ ' + T('listen'));
   set('qNotes', Q ? Q.got : 0);
   set('qTime', Math.ceil(Q ? Math.max(0, RUN_TIME - Q.time) : RUN_TIME));
   set('qLives', '❤️'.repeat(Q ? Q.lives : 3) || '💔');
@@ -1506,7 +1522,7 @@ function qSize() {
 }
 function stopRunner() { qRun++; Q = null; }
 function showRunner() {
-  if (!hasWorld2()) return;
+  if (!isOpen('runner')) return;
   leaveLevel(); stopSong(); stopBattle(); stopRunner();
   qMode = 'intro';
   showScreen('runner'); renderRunner(); qSize(); qDraw();
@@ -1660,6 +1676,11 @@ window.addEventListener('keydown', e => {
 document.addEventListener('visibilitychange', () => { if (document.hidden && inRunner()) qPauseGame(); });
 window.addEventListener('resize', () => { if (inRunner()) { qSize(); qDraw(); } });
 
+// أغنية بلا رابط خاص تفتح القناة
+const listenTo = key => openLink(SONGS[key].yt || YT_URL);
+on('rListen', () => listenTo(song));
+on('qListen', () => listenTo('chicken'));
+on('bListen', () => listenTo('march'));
 on('runnerBtn', showRunner);
 on('qBack', () => { stopRunner(); showMenu(); });
 on('qPause', qPauseGame);
@@ -1737,7 +1758,7 @@ function pickSkin(id, price) {
   worn = id; asking = ''; saveSkins(); renderShop();
 }
 function showShop() {
-  if (!hasWorld2()) return;
+  if (!isOpen('shop')) return;
   leaveLevel(); asking = '';
   showScreen('shop'); renderShop(); syncMusic();
 }
@@ -1747,10 +1768,10 @@ on('sBack', showMenu);
 // ===================== إيقاع الثعلب =====================
 // النغمات مستخرجة من تحليل fox-land.m4a: [الزمن بالمللي ثانية، رقم الوتر]
 const SONGS = {
-  fox:     { name: 'Fox Land', file: 'music/fox-land.m4a', chart: {"easy":[[6258,2],[7605,2],[8557,3],[10403,3],[11233,1],[12132,1],[14327,2],[15244,1],[16173,3],[17543,0],[18913,3],[19830,2],[20747,0],[22117,3],[23487,1],[24404,1],[25774,3],[27144,0],[28061,2],[29896,2],[30801,3],[32624,1],[33541,2],[34447,1],[35719,0],[36626,0],[37988,1],[39706,0],[40612,1],[41517,0],[43456,1],[44257,2],[45279,3],[46986,1],[47903,3],[48808,2],[50631,2],[51537,0],[52454,3],[53359,2],[54729,2],[55635,3],[57458,3],[58363,1],[59733,2],[61092,2],[61997,3],[63367,3],[64726,2],[66096,2],[67001,3],[67907,2],[69730,2],[70634,1],[71993,0],[73352,2],[74269,3],[75627,2],[76986,2],[77891,3],[78797,2],[80608,2],[81525,3],[82884,2],[84242,3],[85148,2],[86506,0],[87412,1],[88317,3],[89223,3],[91475,1],[92381,3],[93286,3]],"normal":[[6258,2],[6943,0],[7790,1],[8557,3],[9253,1],[10403,3],[10913,2],[12132,1],[12725,3],[13862,0],[14663,2],[15488,1],[16173,3],[17543,0],[18228,0],[18913,3],[19830,2],[20747,0],[21653,1],[22570,1],[23487,0],[24404,1],[25321,0],[26227,1],[27144,0],[28061,2],[28979,1],[29896,2],[30801,3],[31718,1],[32624,1],[33309,3],[34447,1],[35039,2],[35719,0],[36626,0],[37306,1],[37988,1],[38666,2],[39706,0],[40380,0],[41517,3],[42202,1],[43456,1],[44257,2],[45279,3],[45848,1],[46986,1],[47903,3],[48808,2],[49726,2],[50631,3],[51316,3],[52454,2],[53359,2],[54277,1],[55182,3],[56088,3],[56773,1],[57458,3],[58363,1],[59048,0],[59954,0],[61092,2],[61777,2],[62462,1],[63367,3],[64726,2],[65411,2],[66096,3],[67001,3],[67907,2],[68824,3],[69730,2],[70415,0],[71308,0],[71993,2],[73352,2],[74037,1],[74722,2],[75627,2],[76986,3],[77891,3],[78797,2],[79482,0],[80608,2],[81293,1],[81966,1],[82884,2],[84242,3],[84915,2],[85600,2],[86506,0],[87853,1],[88538,1],[89223,3],[90128,3],[91475,1],[92381,3],[93286,3],[93971,0]]} },
-  chicken: { name: 'Run Chicken Remix', file: 'music/run-chicken-remix.m4a', chart: {"easy":[[7396,3],[8324,3],[9253,2],[10194,1],[11598,3],[12539,3],[13944,2],[15813,3],[16753,3],[17682,0],[19087,3],[20503,2],[21432,2],[22837,3],[24242,2],[25182,2],[26575,1],[27516,0],[28456,0],[30325,1],[31254,0],[32194,0],[34064,2],[34992,2],[36873,3],[37802,2],[39207,1],[41076,1],[42481,3],[43421,0],[45291,0],[46231,2],[48565,3],[49505,2],[50434,0],[51839,1],[52779,2],[53719,1],[55589,0],[56529,0],[57922,2],[59327,0],[60267,0],[61672,2],[63077,0],[64482,0],[65411,2],[66815,1],[67756,1],[68685,3],[69625,1],[71494,1],[72435,2],[74304,2],[75233,1],[76173,2],[77113,1],[78983,1],[79923,0],[82257,3],[83197,3],[84161,1],[85995,3],[86924,1],[87876,3],[89281,3],[90210,0],[91150,1],[92555,0]],"normal":[[6931,2],[7396,3],[8324,3],[8789,0],[9729,2],[10194,1],[11134,3],[12539,3],[13003,2],[13479,2],[13944,0],[15348,3],[15813,3],[16753,1],[17218,2],[17682,3],[19087,3],[20503,2],[20968,2],[21432,0],[22372,3],[22837,3],[24242,2],[25182,2],[26099,1],[26575,1],[27028,0],[27516,0],[28456,2],[29385,0],[30325,1],[31254,0],[32194,0],[33135,1],[33599,1],[34064,2],[34992,2],[35933,1],[36873,2],[37802,2],[38742,0],[39207,1],[39683,1],[41076,3],[41552,1],[42481,1],[43421,0],[44362,0],[44815,1],[45291,0],[46231,0],[48100,3],[48565,3],[49041,2],[49505,2],[50434,0],[50910,1],[51839,1],[52779,2],[53719,1],[54648,0],[55113,0],[55589,3],[57458,1],[57922,0],[58398,1],[59327,0],[60267,0],[60720,1],[61672,0],[62137,0],[63077,3],[64017,0],[64482,0],[65887,3],[66815,1],[67280,1],[67756,0],[68685,1],[69625,1],[70554,2],[71494,1],[71959,1],[72435,2],[74304,2],[74757,0],[75697,1],[76173,2],[77113,1],[77566,2],[78042,2],[78983,1],[79435,0],[81792,3],[82257,3],[82721,2],[83197,3],[84161,3],[85531,2],[85995,3],[86471,3],[86924,1],[88805,2],[89281,3],[89745,3],[90686,0],[91150,1],[92555,0],[93019,0]]} },
-  march:   { name: 'Green Fox March', file: 'music/green-fox-march.m4a', chart: {"easy":[[5631,0],[7512,1],[8916,3],[9857,3],[11738,1],[12666,2],[13607,3],[15488,3],[16417,2],[17357,3],[19238,3],[20167,2],[21107,3],[22512,2],[23926,0],[25844,0],[26773,2],[27676,1],[29106,0],[29931,1],[30952,1],[31881,2],[33750,1],[34702,1],[35631,2],[37512,2],[38917,1],[39857,3],[41738,2],[42667,2],[43607,3],[45488,3],[46428,2],[47369,3],[49238,3],[50178,2],[51119,3],[52524,3],[53927,0],[55844,0],[56773,2],[57677,1],[59083,0],[60500,1],[61428,1],[62380,2],[63774,1],[65178,1],[66130,2],[67524,3],[68927,0],[70844,0],[71773,2],[72677,1],[74083,0],[75488,3],[76417,3],[77357,0],[78762,3],[80167,3],[81107,0],[82988,3],[83929,3],[84869,0],[86738,3],[87679,3],[88619,0],[90012,2],[91417,2],[92357,3]],"normal":[[5631,0],[7059,1],[7512,1],[8916,3],[9857,3],[10333,2],[10797,3],[11738,3],[12666,2],[13607,3],[14547,3],[15012,2],[15488,3],[16417,2],[17357,3],[18297,3],[19238,1],[20167,3],[20643,1],[21107,3],[22059,1],[22512,2],[23926,0],[24404,1],[25844,0],[26331,0],[26773,3],[27676,1],[28154,1],[29106,0],[30465,1],[30952,1],[31881,0],[32369,1],[33309,1],[33750,0],[34702,1],[35631,1],[36119,0],[37512,2],[37988,2],[38917,1],[39857,3],[40797,3],[42202,2],[42667,2],[43607,3],[44083,2],[44547,3],[45012,2],[45488,3],[47369,3],[47833,1],[48762,2],[49238,3],[50178,3],[51119,2],[51583,2],[52524,3],[53927,0],[54393,1],[54904,0],[55844,0],[56332,1],[56773,0],[58154,1],[59083,0],[60500,1],[61010,0],[61428,1],[61904,1],[62380,0],[63774,1],[64250,1],[65654,0],[66130,1],[67048,1],[67524,3],[68927,0],[69393,1],[70844,0],[71332,0],[71773,2],[72677,1],[73154,1],[74083,0],[75488,3],[76417,3],[77357,1],[77833,2],[78298,3],[78762,3],[80167,2],[81107,3],[82048,3],[82512,2],[82988,3],[83929,3],[84869,2],[85333,3],[86738,3],[87679,2],[88619,3],[89083,3],[89548,2],[90012,2],[91417,0],[92357,3],[93298,3]]} },
-  east:    { name: 'East and West', file: 'music/east-and-west.m4a', chart: {"easy":[[6560,0],[8754,0],[10403,3],[12016,0],[13119,0],[14211,3],[16916,2],[18553,2],[21281,1],[22372,3],[23464,1],[25646,2],[26738,2],[27829,1],[30012,2],[31102,1],[32194,1],[34377,2],[36014,2],[37105,0],[39288,2],[40380,1],[43096,1],[44199,3],[45279,2],[47462,2],[48553,1],[49644,2],[50736,1],[52918,2],[54010,2],[56192,3],[57829,2],[58921,3],[61103,3],[62195,2],[63820,2],[65469,0],[66560,2],[69277,1],[70345,1],[71448,0],[73630,1],[74710,1],[75836,0],[77996,2],[79076,2],[80179,1],[81270,2],[83441,1],[84567,1],[86727,2],[87806,1],[88898,1],[89989,2],[92172,1],[93286,2]],"normal":[[6560,0],[7674,0],[8754,3],[10403,0],[10937,0],[11471,3],[12016,0],[13677,0],[14211,3],[15279,2],[16916,2],[17461,1],[18007,3],[18553,2],[19644,2],[21281,3],[21827,2],[22372,3],[24009,2],[25101,3],[25646,2],[26192,1],[27829,1],[28375,0],[30012,2],[30557,1],[31102,1],[32194,2],[33286,3],[34377,2],[34923,2],[36014,0],[37105,2],[37651,3],[38197,2],[39834,2],[40380,1],[41459,1],[43096,0],[43654,2],[44733,2],[45279,1],[46916,2],[47462,2],[48007,1],[49644,2],[50190,2],[50736,1],[51281,2],[53464,2],[54010,1],[54555,2],[56192,3],[56738,3],[57829,2],[58375,3],[58921,3],[60546,2],[61637,2],[62195,3],[63286,3],[63820,2],[64377,3],[66003,3],[66560,2],[68174,1],[69277,1],[70345,3],[70925,1],[71448,1],[72539,3],[73630,1],[74188,0],[74710,1],[76382,0],[76904,1],[77996,2],[79076,2],[80179,3],[80747,1],[81270,2],[82918,1],[83441,1],[84567,0],[85624,1],[86727,1],[87806,0],[88898,1],[89989,1],[90558,0],[91080,1],[92172,1],[92740,0]]} }
+  fox:     { name: 'Fox Land', yt: 'https://youtu.be/3S5VAufGZso', file: 'music/fox-land.m4a', chart: {"easy":[[6258,2],[7605,2],[8557,3],[10403,3],[11233,1],[12132,1],[14327,2],[15244,1],[16173,3],[17543,0],[18913,3],[19830,2],[20747,0],[22117,3],[23487,1],[24404,1],[25774,3],[27144,0],[28061,2],[29896,2],[30801,3],[32624,1],[33541,2],[34447,1],[35719,0],[36626,0],[37988,1],[39706,0],[40612,1],[41517,0],[43456,1],[44257,2],[45279,3],[46986,1],[47903,3],[48808,2],[50631,2],[51537,0],[52454,3],[53359,2],[54729,2],[55635,3],[57458,3],[58363,1],[59733,2],[61092,2],[61997,3],[63367,3],[64726,2],[66096,2],[67001,3],[67907,2],[69730,2],[70634,1],[71993,0],[73352,2],[74269,3],[75627,2],[76986,2],[77891,3],[78797,2],[80608,2],[81525,3],[82884,2],[84242,3],[85148,2],[86506,0],[87412,1],[88317,3],[89223,3],[91475,1],[92381,3],[93286,3]],"normal":[[6258,2],[6943,0],[7790,1],[8557,3],[9253,1],[10403,3],[10913,2],[12132,1],[12725,3],[13862,0],[14663,2],[15488,1],[16173,3],[17543,0],[18228,0],[18913,3],[19830,2],[20747,0],[21653,1],[22570,1],[23487,0],[24404,1],[25321,0],[26227,1],[27144,0],[28061,2],[28979,1],[29896,2],[30801,3],[31718,1],[32624,1],[33309,3],[34447,1],[35039,2],[35719,0],[36626,0],[37306,1],[37988,1],[38666,2],[39706,0],[40380,0],[41517,3],[42202,1],[43456,1],[44257,2],[45279,3],[45848,1],[46986,1],[47903,3],[48808,2],[49726,2],[50631,3],[51316,3],[52454,2],[53359,2],[54277,1],[55182,3],[56088,3],[56773,1],[57458,3],[58363,1],[59048,0],[59954,0],[61092,2],[61777,2],[62462,1],[63367,3],[64726,2],[65411,2],[66096,3],[67001,3],[67907,2],[68824,3],[69730,2],[70415,0],[71308,0],[71993,2],[73352,2],[74037,1],[74722,2],[75627,2],[76986,3],[77891,3],[78797,2],[79482,0],[80608,2],[81293,1],[81966,1],[82884,2],[84242,3],[84915,2],[85600,2],[86506,0],[87853,1],[88538,1],[89223,3],[90128,3],[91475,1],[92381,3],[93286,3],[93971,0]]} },
+  chicken: { name: 'Run Chicken Remix', yt: 'https://youtu.be/jo7l0DO2GYM', file: 'music/run-chicken-remix.m4a', chart: {"easy":[[7396,3],[8324,3],[9253,2],[10194,1],[11598,3],[12539,3],[13944,2],[15813,3],[16753,3],[17682,0],[19087,3],[20503,2],[21432,2],[22837,3],[24242,2],[25182,2],[26575,1],[27516,0],[28456,0],[30325,1],[31254,0],[32194,0],[34064,2],[34992,2],[36873,3],[37802,2],[39207,1],[41076,1],[42481,3],[43421,0],[45291,0],[46231,2],[48565,3],[49505,2],[50434,0],[51839,1],[52779,2],[53719,1],[55589,0],[56529,0],[57922,2],[59327,0],[60267,0],[61672,2],[63077,0],[64482,0],[65411,2],[66815,1],[67756,1],[68685,3],[69625,1],[71494,1],[72435,2],[74304,2],[75233,1],[76173,2],[77113,1],[78983,1],[79923,0],[82257,3],[83197,3],[84161,1],[85995,3],[86924,1],[87876,3],[89281,3],[90210,0],[91150,1],[92555,0]],"normal":[[6931,2],[7396,3],[8324,3],[8789,0],[9729,2],[10194,1],[11134,3],[12539,3],[13003,2],[13479,2],[13944,0],[15348,3],[15813,3],[16753,1],[17218,2],[17682,3],[19087,3],[20503,2],[20968,2],[21432,0],[22372,3],[22837,3],[24242,2],[25182,2],[26099,1],[26575,1],[27028,0],[27516,0],[28456,2],[29385,0],[30325,1],[31254,0],[32194,0],[33135,1],[33599,1],[34064,2],[34992,2],[35933,1],[36873,2],[37802,2],[38742,0],[39207,1],[39683,1],[41076,3],[41552,1],[42481,1],[43421,0],[44362,0],[44815,1],[45291,0],[46231,0],[48100,3],[48565,3],[49041,2],[49505,2],[50434,0],[50910,1],[51839,1],[52779,2],[53719,1],[54648,0],[55113,0],[55589,3],[57458,1],[57922,0],[58398,1],[59327,0],[60267,0],[60720,1],[61672,0],[62137,0],[63077,3],[64017,0],[64482,0],[65887,3],[66815,1],[67280,1],[67756,0],[68685,1],[69625,1],[70554,2],[71494,1],[71959,1],[72435,2],[74304,2],[74757,0],[75697,1],[76173,2],[77113,1],[77566,2],[78042,2],[78983,1],[79435,0],[81792,3],[82257,3],[82721,2],[83197,3],[84161,3],[85531,2],[85995,3],[86471,3],[86924,1],[88805,2],[89281,3],[89745,3],[90686,0],[91150,1],[92555,0],[93019,0]]} },
+  march:   { name: 'Green Fox March', yt: 'https://youtu.be/OT3wUjYcrxM', file: 'music/green-fox-march.m4a', chart: {"easy":[[5631,0],[7512,1],[8916,3],[9857,3],[11738,1],[12666,2],[13607,3],[15488,3],[16417,2],[17357,3],[19238,3],[20167,2],[21107,3],[22512,2],[23926,0],[25844,0],[26773,2],[27676,1],[29106,0],[29931,1],[30952,1],[31881,2],[33750,1],[34702,1],[35631,2],[37512,2],[38917,1],[39857,3],[41738,2],[42667,2],[43607,3],[45488,3],[46428,2],[47369,3],[49238,3],[50178,2],[51119,3],[52524,3],[53927,0],[55844,0],[56773,2],[57677,1],[59083,0],[60500,1],[61428,1],[62380,2],[63774,1],[65178,1],[66130,2],[67524,3],[68927,0],[70844,0],[71773,2],[72677,1],[74083,0],[75488,3],[76417,3],[77357,0],[78762,3],[80167,3],[81107,0],[82988,3],[83929,3],[84869,0],[86738,3],[87679,3],[88619,0],[90012,2],[91417,2],[92357,3]],"normal":[[5631,0],[7059,1],[7512,1],[8916,3],[9857,3],[10333,2],[10797,3],[11738,3],[12666,2],[13607,3],[14547,3],[15012,2],[15488,3],[16417,2],[17357,3],[18297,3],[19238,1],[20167,3],[20643,1],[21107,3],[22059,1],[22512,2],[23926,0],[24404,1],[25844,0],[26331,0],[26773,3],[27676,1],[28154,1],[29106,0],[30465,1],[30952,1],[31881,0],[32369,1],[33309,1],[33750,0],[34702,1],[35631,1],[36119,0],[37512,2],[37988,2],[38917,1],[39857,3],[40797,3],[42202,2],[42667,2],[43607,3],[44083,2],[44547,3],[45012,2],[45488,3],[47369,3],[47833,1],[48762,2],[49238,3],[50178,3],[51119,2],[51583,2],[52524,3],[53927,0],[54393,1],[54904,0],[55844,0],[56332,1],[56773,0],[58154,1],[59083,0],[60500,1],[61010,0],[61428,1],[61904,1],[62380,0],[63774,1],[64250,1],[65654,0],[66130,1],[67048,1],[67524,3],[68927,0],[69393,1],[70844,0],[71332,0],[71773,2],[72677,1],[73154,1],[74083,0],[75488,3],[76417,3],[77357,1],[77833,2],[78298,3],[78762,3],[80167,2],[81107,3],[82048,3],[82512,2],[82988,3],[83929,3],[84869,2],[85333,3],[86738,3],[87679,2],[88619,3],[89083,3],[89548,2],[90012,2],[91417,0],[92357,3],[93298,3]]} },
+  east:    { name: 'East and West', yt: 'https://youtu.be/Hhz3J3zEFSA', file: 'music/east-and-west.m4a', chart: {"easy":[[6560,0],[8754,0],[10403,3],[12016,0],[13119,0],[14211,3],[16916,2],[18553,2],[21281,1],[22372,3],[23464,1],[25646,2],[26738,2],[27829,1],[30012,2],[31102,1],[32194,1],[34377,2],[36014,2],[37105,0],[39288,2],[40380,1],[43096,1],[44199,3],[45279,2],[47462,2],[48553,1],[49644,2],[50736,1],[52918,2],[54010,2],[56192,3],[57829,2],[58921,3],[61103,3],[62195,2],[63820,2],[65469,0],[66560,2],[69277,1],[70345,1],[71448,0],[73630,1],[74710,1],[75836,0],[77996,2],[79076,2],[80179,1],[81270,2],[83441,1],[84567,1],[86727,2],[87806,1],[88898,1],[89989,2],[92172,1],[93286,2]],"normal":[[6560,0],[7674,0],[8754,3],[10403,0],[10937,0],[11471,3],[12016,0],[13677,0],[14211,3],[15279,2],[16916,2],[17461,1],[18007,3],[18553,2],[19644,2],[21281,3],[21827,2],[22372,3],[24009,2],[25101,3],[25646,2],[26192,1],[27829,1],[28375,0],[30012,2],[30557,1],[31102,1],[32194,2],[33286,3],[34377,2],[34923,2],[36014,0],[37105,2],[37651,3],[38197,2],[39834,2],[40380,1],[41459,1],[43096,0],[43654,2],[44733,2],[45279,1],[46916,2],[47462,2],[48007,1],[49644,2],[50190,2],[50736,1],[51281,2],[53464,2],[54010,1],[54555,2],[56192,3],[56738,3],[57829,2],[58375,3],[58921,3],[60546,2],[61637,2],[62195,3],[63286,3],[63820,2],[64377,3],[66003,3],[66560,2],[68174,1],[69277,1],[70345,3],[70925,1],[71448,1],[72539,3],[73630,1],[74188,0],[74710,1],[76382,0],[76904,1],[77996,2],[79076,2],[80179,3],[80747,1],[81270,2],[82918,1],[83441,1],[84567,0],[85624,1],[86727,1],[87806,0],[88898,1],[89989,1],[90558,0],[91080,1],[92172,1],[92740,0]]} }
 };
 // لكل وتر شكل: دجاجة، ألماسة، أكورديون، غيتار
 const NOTE_ICONS = ['🐔', '💎', '🪗', '🎸'];
@@ -1767,19 +1788,16 @@ try {
 
 function inRhythm() { return !document.getElementById('rhythm').classList.contains('hidden'); }
 function renderWorld2() {
-  const bb = document.getElementById('battleBtn');
-  bb.classList.toggle('hidden', !hasWorld2());
-  const qb = document.getElementById('runnerBtn');
-  qb.classList.toggle('hidden', !hasWorld2());
-  qb.textContent = '🏃 ' + T('runner');
-  const sb = document.getElementById('shopBtn');
-  sb.classList.toggle('hidden', !hasWorld2());
-  sb.textContent = '🛍️ ' + T('shop');
-  bb.textContent = '⚔️ ' + T('battle') + ' (' + ammo + ' 🎵' + (rockets ? ' ' + rockets + ' 🚀' : '') + ')';
-  for (const id of ['rhythmBtn', 'mapRhythmBtn']) {
-    const b = document.getElementById(id), open = hasWorld2();
+  const buttons = [['rhythmBtn', 'rhythm', '🎸 '], ['mapRhythmBtn', 'rhythm', '🎸 '], ['battleBtn', 'battle', '⚔️ '],
+                   ['runnerBtn', 'runner', '🏃 '], ['shopBtn', 'shop', '🛍️ ']];
+  for (const [id, name, icon] of buttons) {
+    const b = document.getElementById(id), open = isOpen(name);
     b.disabled = !open;
-    b.textContent = open ? '🎸 ' + T('rhythm') : '🔒 ' + T('rhythm') + ' — ' + T('locked');
+    b.classList.remove('hidden');
+    let label = (open ? icon : '🔒 ') + T(name);
+    if (!open) label += ' · ' + UNLOCK[name];
+    else if (name === 'battle') label += ' (' + ammo + ' 🎵' + (rockets ? ' ' + rockets + ' 🚀' : '') + ')';
+    b.textContent = label;
   }
 }
 
@@ -1795,8 +1813,10 @@ function renderRhythm() {
   set('rSong', SONGS[song].name + ' · Green Fox Music');
   show('rSongs', choose);
   document.querySelectorAll('#rSongs button').forEach(b => b.classList.toggle('picked', b.dataset.song === song));
-  show('rBattle', rMode === 'end' || rMode === 'intro');
+  show('rBattle', isOpen('battle') && (rMode === 'end' || rMode === 'intro'));
   set('rBattle', '⚔️ ' + T('battle') + ' (' + ammo + ' 🎵' + (rockets ? ' ' + rockets + ' 🚀' : '') + ')');
+  set('rListen', '▶ ' + T('listen'));
+  show('rListen', choose || rMode === 'pause');
   show('rEasy', choose); show('rNormal', choose); show('rSync', rMode !== 'loading');
   set('rStars', rMode === 'end' ? '★'.repeat(R.stars) + '☆'.repeat(3 - R.stars) : '');
   set('rTitle', rMode === 'pause' ? T('paused') : rMode === 'end' ? T('result') : T('rhythm'));
@@ -1818,7 +1838,7 @@ function stopSong() {
   musicIdx = -1;                          // تعود موسيقى القائمة
 }
 function showRhythm() {
-  if (!hasWorld2()) return;
+  if (!isOpen('rhythm')) return;
   leaveLevel(); stopSong(); rMode = 'intro';
   music.pause();
   showScreen('rhythm'); renderRhythm(); rHud(); rSize(); rDraw(0);
