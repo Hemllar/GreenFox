@@ -39,7 +39,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
 .hud .score b{color:var(--gold)}
 #boardWrap{flex:1;min-height:0;width:100%;max-width:560px;position:relative}
 #board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:16px;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px #5a3419,0 0 0 4px rgba(233,185,106,.6)}
-@media (max-width:360px){#game .row{gap:5px}#game .row{flex-wrap:nowrap}#game .row #undoBtn,#game .row #restartBtn{min-width:40px}#game .row button{padding:8px 7px;font-size:13px}}
+@media (max-width:420px){#game .row{gap:5px}#game .row{flex-wrap:nowrap}#game .row #undoBtn,#game .row #restartBtn{min-width:40px}#game .row button{padding:8px 7px;font-size:13px}}
 #map{background:rgba(20,10,4,.74)}
 .mapHead{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .mapHead h2{color:var(--gold);font-size:19px;text-align:center}
@@ -75,6 +75,14 @@ button.battle{background:linear-gradient(#a8402f,#6a2015);border-color:#ffb9a8;f
 #qCanvas{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;touch-action:none;background:rgba(24,12,4,.55);border:1px solid rgba(233,185,106,.55)}
 #qPanel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px}
 button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;font-weight:bold}
+#shop{background:rgba(20,10,4,.74)}
+#shopList{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
+.item{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 8px;border-radius:16px;background:linear-gradient(#3d2312,#24140a);border:1px solid rgba(233,185,106,.45)}
+.item.worn{border:2px solid var(--gold);box-shadow:0 0 14px rgba(233,185,106,.6)}
+.item canvas{width:100px;height:100px}
+.item b{font-size:14px}
+.item button{width:100%;font-size:13px}
+#shopBalance{font-size:15px;color:var(--gold)}
 .hint{font-size:11px;color:#c3aa85;text-align:center;text-shadow:0 1px 2px #000}
 #overlay{position:fixed;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:rgba(15,8,3,.68);padding:20px}
 #overlay.show{display:flex}
@@ -90,7 +98,7 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
   <button id="playBtn" class="primary"></button>
   <div class="row"><button id="mapBtn"></button><button id="newBtn"></button></div>
   <div id="bestLine"></div>
-  <div class="row"><button id="rhythmBtn" class="world2"></button><button id="battleBtn" class="battle"></button><button id="runnerBtn" class="runbtn"></button></div>
+  <div class="row"><button id="rhythmBtn" class="world2"></button><button id="battleBtn" class="battle"></button><button id="runnerBtn" class="runbtn"></button><button id="shopBtn"></button></div>
   <div class="row">
     <button id="ytBtn"></button><button id="tgBtn"></button>
   </div>
@@ -160,6 +168,12 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
   </div>
 </div>
 
+<div id="shop" class="screen hidden">
+  <div class="mapHead"><button id="sBack"></button><h2 data-t="shop"></h2><span style="min-width:60px"></span></div>
+  <div id="shopBalance"></div>
+  <div id="shopList"></div>
+</div>
+
 <div id="game" class="screen hidden">
   <div class="brand"><h1>GREEN FOX</h1><span data-t="subtitle"></span></div>
   <div class="hud">
@@ -197,6 +211,7 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
 // ===== الترجمات =====
 const I18N = {
   ar: {
+    shop:'متجر الثعلب', s_none:'الثعلب الأصلي', s_hat:'القبعة', s_phones:'السماعات', s_crown:'تاج الملك', buy:'اشترِ', confirmBuy:'اضغط للتأكيد', wear:'ارتدِ', wearing:'يرتديه الآن', missing:'ينقصك {n} 🎵',
     runner:'سباق الثعلب', collected:'النوتات', timeLeft:'الوقت', runGo:'انطلق', runIntro:'اضغط يمين أو يسار الشاشة لتغيير المسار. تجنّب الفخاخ، واجمع النوتات. كل آلة موسيقية = 10 نوتات. ما تجمعه يُضاف إلى رصيد المعركة', runWon:'وصلت إلى خط النهاية! 🏁', runLost:'وقعت في الفخ', runGot:'جمعت', runBest:'أفضل سباق', runBalance:'رصيدك',
     king:'الديك الملك 👑',
     rockets:'الصواريخ', toRockets:'معزوفات نحو 10 صواريخ',
@@ -224,6 +239,7 @@ const I18N = {
     shareText:'حصلت على {p} نقطة في Green Fox Music: جامع الجواهر!'
   },
   en: {
+    shop:'Fox Shop', s_none:'Original fox', s_hat:'Hat', s_phones:'Headphones', s_crown:'King crown', buy:'Buy', confirmBuy:'Tap to confirm', wear:'Wear', wearing:'Wearing', missing:'{n} 🎵 short',
     runner:'Fox Run', collected:'Notes', timeLeft:'Time', runGo:'Run!', runIntro:'Tap the right or left side of the screen to change lane. Avoid the traps and collect notes. Each instrument = 10 notes. Everything you collect goes to your battle balance', runWon:'You reached the finish! 🏁', runLost:'Caught in a trap', runGot:'Collected', runBest:'Best run', runBalance:'Balance',
     king:'The Rooster King 👑',
     rockets:'Rockets', toRockets:'songs towards 10 rockets',
@@ -251,6 +267,7 @@ const I18N = {
     shareText:'I scored {p} points in Green Fox Music: Gem Collector!'
   },
   ru: {
+    shop:'Лавка лиса', s_none:'Обычный лис', s_hat:'Шляпа', s_phones:'Наушники', s_crown:'Корона', buy:'Купить', confirmBuy:'Нажмите ещё раз', wear:'Надеть', wearing:'Надето', missing:'Не хватает {n} 🎵',
     runner:'Бег лиса', collected:'Ноты', timeLeft:'Время', runGo:'Вперёд!', runIntro:'Касайтесь правой или левой части экрана, чтобы менять дорожку. Обходите ловушки и собирайте ноты. Каждый инструмент = 10 нот. Всё собранное идёт в запас для битвы', runWon:'Вы добежали до финиша! 🏁', runLost:'Попались в ловушку', runGot:'Собрано', runBest:'Лучший забег', runBalance:'Запас',
     king:'Король петухов 👑',
     rockets:'Ракеты', toRockets:'песни до 10 ракет',
@@ -745,7 +762,7 @@ let confirmNew = false;
 const hasProgress = () => save.unlocked > 0 || save.scores.length > 0;
 
 function showScreen(name) {
-  ['menu', 'map', 'game', 'rhythm', 'battle', 'runner'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== name));
+  ['menu', 'map', 'game', 'rhythm', 'battle', 'runner', 'shop'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== name));
 }
 function leaveLevel() {
   run++; clearTimeout(deathTimer); busy = false;
@@ -1015,6 +1032,8 @@ function drawFox(x, y, t) {
     if (!blink) disc('#1a0d05', ex + 1, ey, 2, 4);
   }
   disc('#1a0d05', 43, 4, 5, 4);
+  g.shadowBlur = 0;
+  if (typeof drawSkin === 'function') drawSkin(wearing());
   g.restore();
 }
 
@@ -1125,6 +1144,7 @@ function applyLang() {
   if (typeof renderRhythm === 'function') renderRhythm();
   if (typeof renderBattle === 'function') renderBattle();
   if (typeof renderRunner === 'function') renderRunner();
+  if (typeof renderShop === 'function') renderShop();
   if (!document.getElementById('map').classList.contains('hidden')) renderMap();
   renderOverlay();
   if (cols) { hud(); resize(); }
@@ -1646,6 +1666,84 @@ on('qPause', qPauseGame);
 on('qGo', qStart);
 renderRunner();
 
+// ===================== متجر الثعلب =====================
+const SKINS = [['none', 0], ['hat', 150], ['phones', 300], ['crown', 500]];
+let owned = ['none'], worn = 'none', asking = '', preview = null;
+try {
+  const d = JSON.parse(localStorage.getItem('gfSkins'));
+  if (d && Array.isArray(d.owned)) {
+    owned = SKINS.map(k => k[0]).filter(k => k === 'none' || d.owned.includes(k));
+    if (owned.includes(d.worn)) worn = d.worn;
+  }
+} catch (e) {}
+function saveSkins() { try { localStorage.setItem('gfSkins', JSON.stringify({ owned, worn })); } catch (e) {} }
+function wearing() { return preview || worn; }
+
+// الإحداثيات نفسها المستخدمة في رسم الثعلب (الرأس حول الصفر)
+function drawSkin(id) {
+  if (id === 'hat') {
+    disc('#8f2f22', 2, -29, 30, 7, -0.05);
+    g.fillStyle = '#b8432f'; g.beginPath();
+    g.moveTo(-16, -30); g.bezierCurveTo(-15, -58, 18, -60, 20, -31); g.closePath(); g.fill();
+    shape('#e9b96a', [-16, -37, 19, -38, 20, -31, -16, -30]);
+    g.strokeStyle = '#f7ead3'; g.lineWidth = 3; g.beginPath(); g.moveTo(14, -46); g.quadraticCurveTo(30, -62, 34, -52); g.stroke();
+  } else if (id === 'phones') {
+    g.lineCap = 'round';
+    g.strokeStyle = '#1d1d24'; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(-29, -8); g.bezierCurveTo(-32, -52, 34, -54, 32, -14); g.stroke();
+    for (const [x, y] of [[-29, -4], [32, -10]]) {
+      disc('#1d1d24', x, y, 8, 12); disc('#d8402f', x, y, 5, 8); disc('#ff8a75', x, y - 3, 2, 3);
+    }
+  } else if (id === 'crown') {
+    shape('#f4c542', [-18, -29, -22, -55, -9, -42, 2, -62, 13, -42, 26, -55, 22, -29]);
+    shape('#c99520', [-18, -36, 22, -36, 22, -29, -18, -29]);
+    for (const [x, y, c] of [[-22, -56, '#ff5a4f'], [2, -63, '#35b8e8'], [26, -56, '#ff5a4f'], [2, -35, '#7fc96f']]) disc(c, x, y, 3.8);
+  }
+}
+
+function renderShop() {
+  document.getElementById('sBack').textContent = T('back');
+  document.getElementById('shopBalance').textContent = T('runBalance') + ': ' + ammo + ' 🎵';
+  if (document.getElementById('shop').classList.contains('hidden')) return;
+  const list = document.getElementById('shopList');
+  list.textContent = '';
+  for (const [id, price] of SKINS) {
+    const card = document.createElement('div'), view = document.createElement('canvas');
+    const name = document.createElement('b'), btn = document.createElement('button');
+    card.className = 'item' + (worn === id ? ' worn' : '');
+    const d = window.devicePixelRatio || 1, ctx = view.getContext('2d');
+    view.width = view.height = 100 * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const keep = [g, cell, face];
+    g = ctx; cell = 78; face = 1; preview = id;
+    drawFox(50 / cell - 0.5, 58 / cell - 0.5, 1000);
+    [g, cell, face] = keep; preview = null;
+    name.textContent = T('s_' + id);
+    const have = owned.includes(id);
+    if (worn === id) { btn.textContent = '✓ ' + T('wearing'); btn.disabled = true; }
+    else if (have) btn.textContent = T('wear');
+    else if (ammo < price) { btn.textContent = T('missing').replace('{n}', price - ammo); btn.disabled = true; }
+    else btn.textContent = (asking === id ? T('confirmBuy') : T('buy')) + ' · ' + price + ' 🎵';
+    btn.addEventListener('click', () => pickSkin(id, price));
+    card.append(view, name, btn);
+    list.append(card);
+  }
+}
+function pickSkin(id, price) {
+  if (!owned.includes(id)) {
+    if (ammo < price) return;
+    if (asking !== id) { asking = id; renderShop(); return; }   // ضغطة ثانية للتأكيد
+    ammo -= price; saveAmmo(); owned.push(id); SFX.win(); haptic('success');
+  }
+  worn = id; asking = ''; saveSkins(); renderShop();
+}
+function showShop() {
+  if (!hasWorld2()) return;
+  leaveLevel(); asking = '';
+  showScreen('shop'); renderShop(); syncMusic();
+}
+on('shopBtn', showShop);
+on('sBack', showMenu);
+
 // ===================== إيقاع الثعلب =====================
 // النغمات مستخرجة من تحليل fox-land.m4a: [الزمن بالمللي ثانية، رقم الوتر]
 const SONGS = {
@@ -1674,6 +1772,9 @@ function renderWorld2() {
   const qb = document.getElementById('runnerBtn');
   qb.classList.toggle('hidden', !hasWorld2());
   qb.textContent = '🏃 ' + T('runner');
+  const sb = document.getElementById('shopBtn');
+  sb.classList.toggle('hidden', !hasWorld2());
+  sb.textContent = '🛍️ ' + T('shop');
   bb.textContent = '⚔️ ' + T('battle') + ' (' + ammo + ' 🎵' + (rockets ? ' ' + rockets + ' 🚀' : '') + ')';
   for (const id of ['rhythmBtn', 'mapRhythmBtn']) {
     const b = document.getElementById(id), open = hasWorld2();
