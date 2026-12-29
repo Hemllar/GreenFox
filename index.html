@@ -43,7 +43,7 @@ button.lang.active{background:var(--gold);color:#2a170b}
 @media (max-width:420px){#game .row{gap:5px}#game .row{flex-wrap:nowrap}#game .row #undoBtn,#game .row #restartBtn{min-width:40px}#game .row button{padding:8px 7px;font-size:13px}}
 #map{background:rgba(20,10,4,.74)}
 .mapHead{width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mapHead h2{color:var(--gold);font-size:19px;text-align:center}
+.mapHead h2{color:var(--gold);font-size:19px;text-align:center;background:rgba(30,15,6,.8);border-radius:20px;padding:2px 14px}
 #mapInfo{font-size:13px;color:#d9c3a0}
 #levels{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px}
 #levels h3{font-size:13px;color:var(--gold);margin:12px 2px 8px;border-bottom:1px solid rgba(233,185,106,.3);padding-bottom:4px}
@@ -1996,9 +1996,15 @@ function sgDraw() {
   L.num.forEach((num, c) => {
     if (!num) return;
     sg.beginPath(); sg.arc(X(c), Y(c), s * 0.3, 0, Math.PI * 2);
-    sg.fillStyle = num <= reached ? '#3f8a3a' : '#c92f26'; sg.fill();
+    const gold = num === L.last;                  // نوتة النهاية ذهبية لتتميّز عن الأرقام
+    if (gold) {
+      const shine = sg.createRadialGradient(X(c) - s * 0.1, Y(c) - s * 0.12, s * 0.02, X(c), Y(c), s * 0.34);
+      shine.addColorStop(0, '#fff6c2'); shine.addColorStop(0.55, '#ffcc33'); shine.addColorStop(1, '#c98a0c');
+      sg.save(); sg.shadowColor = '#ffd35a'; sg.shadowBlur = 12 + 5 * Math.sin(now / 300);
+      sg.fillStyle = shine; sg.fill(); sg.restore();
+    } else { sg.fillStyle = num <= reached ? '#3f8a3a' : '#c92f26'; sg.fill(); }
     sg.lineWidth = 2; sg.strokeStyle = num === reached + 1 ? '#fff' : '#f3d9a8'; sg.stroke();
-    sg.fillStyle = '#fff'; sg.font = 'bold ' + s * 0.34 + 'px Tahoma,Arial,sans-serif';
+    sg.fillStyle = gold ? '#4a2a06' : '#fff'; sg.font = 'bold ' + s * (gold ? 0.42 : 0.34) + 'px Tahoma,Arial,sans-serif';
     sg.textAlign = 'center'; sg.textBaseline = 'middle';
     sg.fillText(num === L.last ? '♫' : num, X(c), Y(c) + 1);
   });
