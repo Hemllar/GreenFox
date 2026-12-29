@@ -83,9 +83,10 @@ button.runbtn{background:linear-gradient(#3f7f8f,#1d4652);border-color:#a8e0ea;f
 #sgStars{font-size:34px;letter-spacing:6px;color:var(--gold);direction:ltr}
 #sgTip{width:100%;max-width:520px;font-size:12px;line-height:1.5;text-align:center;padding:4px 10px;border-radius:10px;background:rgba(60,105,55,.88);border:1px solid #a9d39a}
 #strings>.song{background:rgba(30,15,6,.8);border-radius:20px;padding:2px 14px}
+#strings .hud b{white-space:nowrap}
 .sgPick{display:flex;align-items:center;gap:6px;direction:ltr}
 .sgPick button{min-height:34px;padding:2px 10px}
-#strings .row .primary{min-width:170px}
+#sgPanel .row .primary{min-width:150px}
 button.strbtn{background:linear-gradient(#6d5aa8,#382a63);border-color:#cfc0ff;font-weight:bold}
 #shop{background:rgba(20,10,4,.74)}
 #shopList{flex:1;min-height:0;width:100%;max-width:480px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start}
@@ -188,8 +189,8 @@ button.listen{background:linear-gradient(#c4302b,#7d1a17);border-color:#ff9d98;f
   <div class="song" id="sgSong"></div>
   <div class="hud">
     <div class="sgPick"><button id="sgPrev">−</button><div><span data-t="level"></span><b id="sgLevel"></b></div><button id="sgNext">+</button></div>
-    <div class="score"><span data-t="sgLeft"></span><b id="sgLeft"></b></div>
-    <div><span data-t="collected"></span><b id="sgNotes"></b></div>
+    <div class="score"><span data-t="sgCellsL"></span><b id="sgCells"></b></div>
+    <div><span data-t="sgTargetL"></span><b id="sgTarget"></b></div>
   </div>
   <div id="sgTip" class="hidden" role="status"></div>
   <div id="sgStage">
@@ -200,7 +201,7 @@ button.listen{background:linear-gradient(#c4302b,#7d1a17);border-color:#ff9d98;f
       <div class="row"><button id="sgGo" class="primary"></button><button id="sgAgain"></button></div>
     </div></div>
   </div>
-  <div class="row"><button id="sgPlay" class="primary"></button><button id="sgClear"></button></div>
+  <div class="row"><button id="sgHint"></button><button id="sgUndo"></button><button id="sgClear"></button></div>
 </div>
 
 <div id="shop" class="screen hidden">
@@ -250,7 +251,7 @@ const I18N = {
     shop:'متجر الثعلب', s_none:'الثعلب الأصلي', s_hat:'القبعة', s_phones:'السماعات', s_crown:'تاج الملك', buy:'اشترِ', confirmBuy:'اضغط للتأكيد', wear:'ارتدِ', wearing:'يرتديه الآن', missing:'ينقصك {n} 🎵',
     runner:'سباق الثعلب', collected:'النوتات', timeLeft:'الوقت', runGo:'انطلق', runIntro:'اضغط يمين أو يسار الشاشة لتغيير المسار. تجنّب الفخاخ، واجمع النوتات. كل آلة موسيقية = 10 نوتات. ما تجمعه يُضاف إلى رصيد المعركة', runWon:'وصلت إلى خط النهاية! 🏁', runLost:'وقعت في الفخ', runGot:'جمعت', runBest:'أفضل سباق', runBalance:'رصيدك',
     king:'الديك الملك 👑',
-    rockets:'الصواريخ', toRockets:'معزوفات نحو 10 صواريخ', strings:'أوتار الثعلب', sgLeft:'الأوتار', sgPlay:'اعزف واعبر', sgClear:'امسح', sgHow:'اسحب من مسمار إلى آخر لتشدّ وتراً، وابنِ جسراً حتى النوتة الذهبية. المس الوتر لإزالته. مرّ على النوتات الحمراء لتربح النجوم', sgSpring:'المسمار الأخضر يقفز بالثعلب: منه فقط يمكن شدّ وتر شديد الانحدار', sgLong:'الوتر قصير، لا يصل إلى هذه المسافة', sgSteep:'منحدر جداً، لا يستطيع الثعلب تسلقه', sgThorn:'الأشواك تقطع الوتر', sgNone:'لم يبق لديك أوتار. المس وتراً لإزالته', sgGap:'الجسر غير مكتمل، أكمله وحاول مجدداً', sgPlayed:'عزفت على أنغام {s}. استمع إليها كاملة على قناتنا!', sgSongDone:'🎉 أكملت فصل {s}! استمع إليها كاملة على قناتنا', sgAll:'عبرت كل الجسور! 🏆', overflow:'من فائض النوتات',
+    rockets:'الصواريخ', toRockets:'معزوفات نحو 10 صواريخ', strings:'أوتار الثعلب', overflow:'من فائض النوتات', sgCellsL:'المربعات', sgTargetL:'النوتة التالية', sgClear:'امسح', sgHow:'اسحب من الرقم 1 وارسم وتراً واحداً يمر على كل المربعات، ويزور الأرقام بالترتيب، وينتهي عند ♫. الحواجز البيضاء لا تُعبر. ارجع بإصبعك لتقصير الوتر', sgNotFull:'وصلت إلى ♫ وما زالت هناك مربعات فارغة. ارجع وجرّب طريقاً آخر', sgFixed:'أزلت الجزء الخاطئ وأضفت لك الخطوات الصحيحة', sgPlayed:'عزفت على أنغام {s}. استمع إليها كاملة على قناتنا!', sgSongDone:'🎉 أكملت فصل {s}! استمع إليها كاملة على قناتنا', sgAll:'أنت سيد الأوتار! 🏆',
     battle:'معركة الثعلب', ammo:'النوتات', round:'الجولة', lives:'القلوب', earned:'ربحت', go:'ابدأ المعركة', nextRound:'الجولة التالية', retry:'أعد المحاولة', earn:'اعزف واربح نوتات', intro:'الديك يرمي البيض! الغيتار يطلق وحده، وأنت توجّه: اسحب إصبعك يميناً ويساراً للتصويب وتفادي البيض. الصواريخ تنطلق أولاً وكل صاروخ بقوة 5 نوتات. كل نوتة تُخصم من رصيدك، ويمكنها تحطيم البيض. النوتات فوق 999 تتحول إلى صواريخ', need:'تحتاج إلى {n} نوتة على الأقل. اعزف أغنية لتجمعها', won:'انتصرت في الجولة!', champion:'بطل الغابة! 🏆', championText:'هزمت الديوك الأربعة وتُوّج الثعلب ملكاً', lost:'فاز الديك', noAmmo:'نفدت نوتاتك', bonus2:'مكافأة',
     rhythm:'إيقاع الثعلب', combo:'متتالية', accuracy:'الدقة', easy:'سهل', normal:'عادي', resume:'متابعة', paused:'إيقاف مؤقت', how:'المس الوتر حين تصل النغمة إلى الخط', loading:'جارٍ تحميل الأغنية…', failed:'تعذّر تشغيل الأغنية. تحقق من الاتصال وحاول مجدداً', sync:'التوقيت', perfect:'ممتاز', good:'جيد', miss:'فاتتك', result:'النتيجة', record:'أفضل نتيجة',
     hintBtn:'تلميح',
@@ -279,7 +280,7 @@ const I18N = {
     shop:'Fox Shop', s_none:'Original fox', s_hat:'Hat', s_phones:'Headphones', s_crown:'King crown', buy:'Buy', confirmBuy:'Tap to confirm', wear:'Wear', wearing:'Wearing', missing:'{n} 🎵 short',
     runner:'Fox Run', collected:'Notes', timeLeft:'Time', runGo:'Run!', runIntro:'Tap the right or left side of the screen to change lane. Avoid the traps and collect notes. Each instrument = 10 notes. Everything you collect goes to your battle balance', runWon:'You reached the finish! 🏁', runLost:'Caught in a trap', runGot:'Collected', runBest:'Best run', runBalance:'Balance',
     king:'The Rooster King 👑',
-    rockets:'Rockets', toRockets:'songs towards 10 rockets', strings:'Fox Strings', sgLeft:'Strings', sgPlay:'Play and cross', sgClear:'Clear', sgHow:'Drag from peg to peg to string a bridge to the golden note. Tap a string to remove it. Cross the red notes to earn stars', sgSpring:'The green peg makes the fox jump: only from it can a string be very steep', sgLong:'The string is not long enough', sgSteep:'Too steep for the fox to climb', sgThorn:'Thorns would cut the string', sgNone:'No strings left. Tap one to remove it', sgGap:'The bridge is not finished. Complete it and try again', sgPlayed:'You crossed to {s}. Hear the full song on our channel!', sgSongDone:'🎉 You finished the {s} chapter! Hear the full song on our channel', sgAll:'You crossed every bridge! 🏆', overflow:'from extra notes',
+    rockets:'Rockets', toRockets:'songs towards 10 rockets', strings:'Fox Strings', overflow:'from extra notes', sgCellsL:'Squares', sgTargetL:'Next note', sgClear:'Clear', sgHow:'Start at 1 and draw one string that covers every square, visits the numbers in order and ends at ♫. White bars cannot be crossed. Drag back to shorten the string', sgNotFull:'You reached ♫ but some squares are empty. Go back and try another way', sgFixed:'I removed the wrong part and added the right steps', sgPlayed:'You crossed to {s}. Hear the full song on our channel!', sgSongDone:'🎉 You finished the {s} chapter! Hear the full song on our channel', sgAll:'Master of strings! 🏆',
     battle:'Fox Battle', ammo:'Notes', round:'Round', lives:'Hearts', earned:'Earned', go:'Start battle', nextRound:'Next round', retry:'Try again', earn:'Play to earn notes', intro:'The rooster is throwing eggs! The guitar shoots by itself: slide your finger left and right to aim and dodge. Rockets fire first, each as strong as 5 notes. Each note costs one from your balance and can break eggs. Notes above 999 turn into rockets', need:'You need at least {n} notes. Play a song to earn them', won:'Round won!', champion:'Forest champion! 🏆', championText:'You beat all four roosters', lost:'The rooster wins', noAmmo:'You ran out of notes', bonus2:'Bonus',
     rhythm:'Fox Rhythm', combo:'Combo', accuracy:'Accuracy', easy:'Easy', normal:'Normal', resume:'Resume', paused:'Paused', how:'Tap the string when the note reaches the line', loading:'Loading the song…', failed:'The song could not play. Check the connection and try again', sync:'Timing', perfect:'Perfect', good:'Good', miss:'Miss', result:'Result', record:'Best',
     hintBtn:'Hint',
@@ -308,7 +309,7 @@ const I18N = {
     shop:'Лавка лиса', s_none:'Обычный лис', s_hat:'Шляпа', s_phones:'Наушники', s_crown:'Корона', buy:'Купить', confirmBuy:'Нажмите ещё раз', wear:'Надеть', wearing:'Надето', missing:'Не хватает {n} 🎵',
     runner:'Бег лиса', collected:'Ноты', timeLeft:'Время', runGo:'Вперёд!', runIntro:'Касайтесь правой или левой части экрана, чтобы менять дорожку. Обходите ловушки и собирайте ноты. Каждый инструмент = 10 нот. Всё собранное идёт в запас для битвы', runWon:'Вы добежали до финиша! 🏁', runLost:'Попались в ловушку', runGot:'Собрано', runBest:'Лучший забег', runBalance:'Запас',
     king:'Король петухов 👑',
-    rockets:'Ракеты', toRockets:'песни до 10 ракет', strings:'Струны лиса', sgLeft:'Струны', sgPlay:'Играть и перейти', sgClear:'Очистить', sgHow:'Тяните от колка к колку, чтобы натянуть мост до золотой ноты. Касание струны убирает её. Проходите через красные ноты ради звёзд', sgSpring:'Зелёный колок подбрасывает лиса: только от него струна может идти круто', sgLong:'Струна не дотянется так далеко', sgSteep:'Слишком круто для лиса', sgThorn:'Шипы перережут струну', sgNone:'Струн не осталось. Коснитесь струны, чтобы убрать', sgGap:'Мост не достроен. Закончите и попробуйте снова', sgPlayed:'Вы перешли под {s}. Слушайте песню целиком на нашем канале!', sgSongDone:'🎉 Глава {s} пройдена! Слушайте песню целиком на нашем канале', sgAll:'Все мосты пройдены! 🏆', overflow:'из лишних нот',
+    rockets:'Ракеты', toRockets:'песни до 10 ракет', strings:'Струны лиса', overflow:'из лишних нот', sgCellsL:'Клетки', sgTargetL:'Нота', sgClear:'Очистить', sgHow:'Ведите от 1 одну струну через все клетки, по номерам по порядку, и закончите на ♫. Белые перегородки пересекать нельзя. Ведите назад, чтобы укоротить струну', sgNotFull:'Вы дошли до ♫, но остались пустые клетки. Вернитесь и попробуйте иначе', sgFixed:'Я убрал неверную часть и добавил правильные шаги', sgPlayed:'Вы перешли под {s}. Слушайте песню целиком на нашем канале!', sgSongDone:'🎉 Глава {s} пройдена! Слушайте песню целиком на нашем канале', sgAll:'Мастер струн! 🏆',
     battle:'Битва лиса', ammo:'Ноты', round:'Раунд', lives:'Жизни', earned:'Получено', go:'Начать бой', nextRound:'Следующий раунд', retry:'Ещё раз', earn:'Играть и копить ноты', intro:'Петух бросает яйца! Гитара стреляет сама: ведите пальцем влево и вправо, чтобы целиться и уклоняться. Сначала летят ракеты, каждая как 5 нот. Каждая нота тратится из запаса и может разбить яйцо. Ноты сверх 999 превращаются в ракеты', need:'Нужно минимум {n} нот. Сыграйте песню', won:'Раунд выигран!', champion:'Чемпион леса! 🏆', championText:'Вы победили всех четырёх петухов', lost:'Петух победил', noAmmo:'Ноты закончились', bonus2:'Бонус',
     rhythm:'Ритм лиса', combo:'Комбо', accuracy:'Точность', easy:'Легко', normal:'Нормально', resume:'Продолжить', paused:'Пауза', how:'Касайтесь струны, когда нота дойдёт до линии', loading:'Загрузка песни…', failed:'Не удалось включить песню. Проверьте связь', sync:'Тайминг', perfect:'Отлично', good:'Хорошо', miss:'Мимо', result:'Результат', record:'Рекорд',
     hintBtn:'Подсказка',
@@ -1860,106 +1861,60 @@ function showShop() {
 on('shopBtn', showShop);
 on('sBack', showMenu);
 
-// ===================== أوتار الثعلب =====================
-const STR_COUNT = 20, STR_PER_SONG = 5, STR_LEN = 3.6, THORN_R = 0.5;
-const STR_SONGS = ['fox', 'chicken', 'march', 'east'];     // أغنية لكل خمس مراحل
+// ===================== أوتار الثعلب: وتر واحد =====================
+// كل مرحلة: [حجم الشبكة، مربع البداية، اتجاهات الحل، مواضع الأرقام على الحل، الجدران] — ولكل مرحلة حل وحيد
+const STR_LEVELS = [[5,0,"DDDDRUURDDRRULURUULDLULD",[0,9,14,24],[2122,1213,203]],[5,22,"RRULLLDLUURULURRRRDLLDRR",[0,6,18,24],[1419,914,1112,1116]],[5,12,"RULLLURRRRDDDDLULLULDDRR",[0,6,18,24],[611,1314]],[6,21,"DDRRULURUUULLLLLDDDRDLDRRUUULURRRDL",[0,5,15,20,26,35],[1213,1319,2329,915]],[6,35,"LLLLLURULURULURRRDRURDDLLDRRDLLLUUU",[0,5,15,22,28,35],[1920,1314,1415,1723,1016]],[6,7,"RRRRULLLLLDDRRRRRDDDLUULDDLLURULLDD",[0,5,14,20,29,35],[3031,2627,2829,2728,814]],[6,26,"LLDRRRURDRUUUUULDDDLLULDLUUURDRURDD",[0,7,15,20,27,35],[1920,102,1925]],[6,16,"DDDRUUUUULDLULDLULDDDDRRULURRDDDLLL",[0,6,12,22,29,35],[102,2021,2728,1819]],[6,5,"DDDDDLLLURRUUUULDDDLLDDLUUURRUULLDR",[0,7,14,21,28,35],[713,3132,1319]],[6,28,"ULURULURRDDDDDLLULUUUULLDRDLDRDLDRR",[0,9,16,21,27,35],[809,2531,1011,2526,2021]],[6,3,"LLLDRRRRURDDDLULLLLDRRRDLLLDRRRRURD",[0,7,14,21,30,35],[1925,612,2026,814,2228,2531]],[6,19,"DRRRURDDLLLLLUUURULURRDDDRURRULLURR",[0,6,13,22,29,35],[708,410,1415]],[7,30,"UULUULDDDRDLDDRURDRRRRULLLURULURRULLLURRRRDDDLDR",[0,7,14,21,28,36,42,48],[2734,1017,1920,1415,809,2128,1825]],[7,10,"LDRRURDDLDDDRRULURUUUULLLLLLDRDLDRDLDDRURUURDDDL",[0,6,15,20,29,35,42,48],[809,714,3940,1724,2223,3839,2633]],[7,26,"RULLDLULLURRRRRULLLLLLDDDRRDDLULDDRRRUURDDRRULUR",[0,9,12,20,28,33,43,48],[3536,2930,3233,2532,1320,1118,3839]],[7,6,"LLDRRDLDRDDDLLLLURRRULUULDDLLURULURRULLLDDDDDRDL",[0,8,16,19,26,35,42,48],[1617,2122,1011,1017,3334,3542,1415]],[7,4,"RRDDDDLLDRRDLLLULDLLURULURRDRUURDRUULLULLLDDRURD",[0,6,15,22,28,34,41,48],[3946,1017,3132,108,2633,3138,708]],[7,32,"RDLLDRRRUUUUUULLLLLLDDDRRULURRRRDDLULDDLDDLLURUL",[0,9,15,21,28,32,39,48],[3637,1617,2532,708,4041,3643,2425,3738]],[7,40,"LLDLLLUUUURULURRDDDLDDRURRRUULDLUUURDRURDDDDDDLL",[0,7,14,20,27,34,42,48],[405,3643,2526,203,1718,809]],[7,8,"RRDRRDDDDRUUUUUULDLULLLLDDDDRDLDRRUURDDRUUULLULD",[0,9,13,20,28,32,40,48],[2223,2835,1118,4445,2431,2526,1825]],[7,26,"RULLDLULLURRRRRULLLLLLDDDRRDRRDRURDDLLLULDLUULDD",[0,8,14,22,26,33,40,48],[3233,2532,3536,916]],[7,40,"UULLDRDLLUUURRRULLLLDDLUUURRRRRRDDDDDDLLLLLLURUL",[0,9,13,19,28,33,42,48],[1415,1118,512,2627,108,3233,2532,2835]],[7,16,"LURRDDLDRDDLULDLUURULUUURRRRRRDLLDDRURDDLLDRRDLL",[0,6,14,19,27,34,43,48],[708,1219,2627,3946,2633,2431]],[7,18,"RURULLDLULDLULDDRRRDLLLDRDLDRRUURDDRRRULLUURDRUU",[0,9,12,21,29,33,41,48],[3340,916,3233,4445,3637]],[7,48,"UUUUUULDDDDDDLLLLLUURDRRRUUUUULDLDRDDLULLURULURR",[0,6,16,23,27,35,41,48],[2324,2229,809,1718,714]],[7,18,"URDRUULLLLLLDDDDDDRRRRRRULLURRULLLULDDRDLLUUUURR",[0,6,12,20,27,35,41,48],[2532,1213,3340,1819,3037]],[7,22,"RULURRRDLDDLDRDLLLURULUUUURRRRRRDLDDLDRDLDRRUUUU",[0,8,13,20,28,36,43,48],[3138,4041,2633,1617,3839,1415]],[7,40,"RDLLULDLLLUUUUUURDRURRDLDRRUURDDDDLLLLDLUUURDRRR",[0,5,12,20,27,33,41,48],[815,1920,3744,1112,102]],[8,52,"RRRDLLLLUURRRRUUULDDLULDLULURRRURRULLLDLULDLULDDRDLDDDDRUUURDDD",[0,5,12,21,26,34,43,48,55,63],[4950,4553,2526,2728,3637,3031,3839,3846,2634,304,2533]],[8,7,"LLLDRDRURDDLDRDDDLLURULUULULUULLLDRRDLLDDDDDRRRRULURULULDDDLUUU",[0,8,13,21,27,36,41,48,55,63],[2223,1011,3233,4445,5455,4243,4849,4957,5462,1112,917]],[8,3,"LDRRURDDLLLLUULDDDDDRDLDRRRRRRRULLULDLLURULLURRRDRRDRUUUUULDDDL",[0,6,13,22,26,33,40,50,55,63],[4957,2634,102,4755,5253,1415,3031]],[8,14,"LDDLDLULDDRRDLLLUUULDDDDRRRRRRRUULDLUURRULURUULLLDDLUULDDLLUURD",[0,8,15,22,28,35,44,51,56,63],[5361,2122,5260,3233,1422,2728,102,3543,3947,4445]],[8,21,"RULLDDDLLLURRULLUURDRURRRRDDDLLDDRURDDDLULDLLURULLLDRDLLUUUUUUU",[0,6,12,20,29,34,41,48,56,63],[1119,3038,4041,3233,3738,2223,1826,5051,3139,4351]],[8,22,"LLULLLDDRURDRDLDDLLLDRRRRUURRDLDRRUUULLURRUUULDLULLLLLDDDDDRRUL",[0,8,14,23,29,36,42,48,54,63],[2129,3435,6061,2627,4957,4647,3745,3637]],[8,33,"RUUUURDDRDLDRRRULUULURRRDLDRDDDLLDRRDLLLLURULLLDRDLLUUUUUUURDDD",[0,7,13,22,26,36,41,48,57,63],[5462,1617,1927,3031,4957,513,4849,2627,4445,4654]],[8,11,"LLDRDLDLUUUURRRRRDLDLDRDLLDLLDDRURDRRRRRUUUUUUULDDDDDDLLLURRUUU",[0,6,13,22,28,36,43,50,57,63],[3240,4149,1617,1725,1314,2829]],[8,41,"DRURRUUURRULLLDDLLLURRULLURRRRRRRDDDDDLUULDDDRRDLLLULDLLLUUURRR",[0,5,15,22,27,34,40,47,55,63],[3031,614,2230,1826,4957,4755,2634,4452,1415]],[8,15,"ULDLULLDRDLLUULLDRDLDDRURRRDRDLLULDLLDDRURDRURRRUUULURRDDDDDLLL",[0,6,13,21,29,36,41,49,54,63],[4243,412,1718,4849,1422,3341]],[8,35,"LDDLUUURRRDRDRUULULLLLURRULLLDDDDDDDRRRUURDDRURDRUUUUULULLURRRD",[0,5,16,20,26,34,43,49,58,63],[1617,1119,4654,6162,5058,5152]],[8,29,"URULLDDLDRRDLLDLUUUURULURRRRRDDDLDRDLDRDLLULDLLLLUUUUUUURDDDDDD",[0,9,16,21,29,36,44,50,57,63],[2223,910,2829,1112,3543]]];
+const STR_COUNT = STR_LEVELS.length, STR_PER_SONG = 10;
+const STR_SONGS = ['fox', 'chicken', 'march', 'east'];     // أغنية لكل عشر مراحل
 const STR_TONES = [196, 220, 262, 294, 330, 392, 440, 523];
 const sc = document.getElementById('sgCanvas'), sg = sc.getContext('2d');
 let SG = null, sgMode = 'build', sgRun = 0, sgSave = { max: 0, cur: 0, stars: [] };
 try {
-  const d = JSON.parse(localStorage.getItem('gfStrings'));
+  const d = JSON.parse(localStorage.getItem('gfStrings2'));
   if (d && Array.isArray(d.stars) && d.max >= 0 && d.max < STR_COUNT && d.cur >= 0 && d.cur <= d.max) sgSave = d;
 } catch (e) {}
-function saveStrings() { try { localStorage.setItem('gfStrings', JSON.stringify(sgSave)); } catch (e) {} }
+function saveStrings() { try { localStorage.setItem('gfStrings2', JSON.stringify(sgSave)); } catch (e) {} }
 function inStrings() { return !document.getElementById('strings').classList.contains('hidden'); }
 
-function segDist(p, a, b) {
-  const dx = b.x - a.x, dy = b.y - a.y;
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
-  return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
-}
-// سبب رفض الوتر، أو '' إن كان صالحاً
-function stringProblem(L, i, j) {
-  const a = L.pegs[i], b = L.pegs[j], dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y);
-  if (Math.hypot(dx, dy) > STR_LEN + 1e-6) return 'sgLong';
-  const lower = a.y > b.y ? a : b;                      // y الأكبر = الأسفل
-  if (dy > dx + 1e-6 && !lower.spring) return 'sgSteep';
-  if (L.thorns.some(t => segDist(t, a, b) < THORN_R)) return 'sgThorn';
-  return '';
-}
-
-// نفس المرحلة لكل اللاعبين: نبني حلاً أولاً ثم نضيف حوله الخداع والأشواك
+const wallKey = (a, b) => a < b ? a * 100 + b : b * 100 + a;
 function makeStrings(index) {
-  let seed = 9173 + index * 7919;
-  const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  const between = (a, b) => a + (b - a) * rnd();
-  const edges = index < 3 ? 3 : index < 9 ? 4 : 5, jump = index >= 4;
-  for (let attempt = 0; attempt < 500; attempt++) {
-    const at = jump ? 1 + Math.floor(rnd() * (edges - 2)) : -1;
-    const weights = Array.from({ length: edges }, (_, i) => i === at ? 0 : between(0.8, 1.2));
-    const sum = weights.reduce((a, v) => a + v, 0), room = jump ? 8.2 - 0.7 : 8.2;
-    const pegs = [{ x: 0.9, y: between(jump ? 7 : 4, jump ? 9.5 : 8.5) }];
-    let ok = true;
-    for (let i = 0; i < edges && ok; i++) {
-      const last = pegs[pegs.length - 1];
-      const dx = i === at ? 0.7 : room * weights[i] / sum;
-      let dy;
-      if (i === at) { last.spring = true; dy = -between(2.7, 3.2); }
-      else {
-        const lim = Math.min(dx, Math.sqrt(Math.max(0, STR_LEN * STR_LEN - dx * dx))) * 0.95;
-        dy = between(-lim, lim);
-        if (dx > STR_LEN - 0.05) ok = false;
-      }
-      const y = last.y + dy;
-      if (y < 2 || y > 10.5) ok = false;
-      pegs.push({ x: last.x + dx, y });
-    }
-    if (!ok) continue;
-    const path = pegs.map((_, i) => i);
-    // الترتيب: البداية ثم النهاية ثم الباقي
-    const goal = pegs.pop(); goal.x = 9.1; pegs.splice(1, 0, goal);
-    const solution = path.map(i => i === 0 ? 0 : i === edges ? 1 : i + 1);
-    const L = { pegs, thorns: [], notes: [], solution, budget: edges + (index < 10 ? 1 : 0) };
-    if (solution.slice(1).some((j, k) => stringProblem(L, solution[k], j))) continue;
-
-    const order = solution.slice(1).map((_, k) => k).sort(() => rnd() - 0.5).slice(0, 3);
-    for (const k of order) {
-      const a = pegs[solution[k]], b = pegs[solution[k + 1]];
-      L.notes.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
-    }
-    const far = (p, d) => pegs.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= d);
-    const decoys = 3 + Math.floor(index / 5);
-    for (let t = 0; t < 400 && pegs.length < edges + 1 + decoys; t++) {
-      const p = { x: between(1.8, 8.2), y: between(1.6, 10.6) };
-      if (far(p, 1.35)) pegs.push(p);
-    }
-    if (index >= 7 && pegs.length > edges + 1) pegs[edges + 1].spring = true;
-    const thorns = Math.min(5, Math.floor((index + 1) / 3));
-    for (let t = 0; t < 600 && L.thorns.length < thorns; t++) {
-      const p = { x: between(1.8, 8.2), y: between(1.4, 10.8) };
-      const d = Math.min(...solution.slice(1).map((j, k) => segDist(p, pegs[solution[k]], pegs[j])));
-      if (d >= 0.85 && d <= 2 && far(p, 0.95) && L.thorns.every(q => Math.hypot(p.x - q.x, p.y - q.y) > 1.3)) L.thorns.push(p);
-    }
-    return L;
-  }
-  return null;
+  const [n, start, dirs, at, walls] = STR_LEVELS[index];
+  const step = { R: 1, L: -1, D: n, U: -n }, solution = [start];
+  for (const d of dirs) solution.push(solution[solution.length - 1] + step[d]);
+  const num = new Array(n * n).fill(0);
+  at.forEach((i, k) => num[solution[i]] = k + 1);
+  return { n, solution, num, last: at.length, walls: new Set(walls) };
 }
+// هل يمكن مد الوتر من رأسه إلى المربع c؟
+function canExtend(c) {
+  const L = SG.level, n = L.n, head = SG.path[SG.path.length - 1];
+  if (Math.abs(head % n - c % n) + Math.abs((head / n | 0) - (c / n | 0)) !== 1) return false;
+  if (SG.path.includes(c) || L.walls.has(wallKey(head, c)) || L.num[head] === L.last) return false;
+  return !L.num[c] || L.num[c] === sgReached() + 1;        // الأرقام بالترتيب فقط
+}
+const sgReached = () => SG.path.reduce((m, c) => Math.max(m, SG.level.num[c]), 0);
 
 // نغمة وتر مشدود (طريقة Karplus-Strong) دون ملفات صوت
+const pluckCache = [];
 function pluck(n) {
   if (muted) return;
-  const c = audio(), len = Math.floor(c.sampleRate * 0.9), period = Math.round(c.sampleRate / STR_TONES[n % STR_TONES.length]);
-  const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++)
-    d[i] = i <= period ? Math.random() * 2 - 1 : (d[i - period] + d[i - period - 1]) * 0.498;
+  const c = audio(), k = n % STR_TONES.length;
+  if (!pluckCache[k]) {
+    const len = Math.floor(c.sampleRate * 0.7), period = Math.round(c.sampleRate / STR_TONES[k]);
+    const buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++)
+      d[i] = i <= period ? Math.random() * 2 - 1 : (d[i - period] + d[i - period - 1]) * 0.498;
+    pluckCache[k] = buf;
+  }
   const src = c.createBufferSource(), gn = c.createGain();
-  src.buffer = buf; gn.gain.value = 0.35;
+  src.buffer = pluckCache[k]; gn.gain.value = 0.22;
   src.connect(gn).connect(c.destination); src.start();
 }
 
 function loadStrings(i) {
   sgRun++; sgSave.cur = i; saveStrings();
-  SG = { level: makeStrings(i), strings: [], drag: null, picked: -1, fox: null, got: [], msg: i === 0 ? 'sgHow' : i === 4 ? 'sgSpring' : '' };
+  const level = makeStrings(i);
+  SG = { level, path: [level.solution[0]], history: [], drag: null, hints: 0, fox: null, msg: i === 0 ? 'sgHow' : '' };
   sgMode = 'build';
   syncMusic(); renderStrings(); sgDraw();
 }
@@ -1970,15 +1925,16 @@ function renderStrings() {
   const set = (id, v) => document.getElementById(id).textContent = v;
   set('sgBack', T('back'));
   set('sgLevel', (sgSave.cur + 1) + ' / ' + STR_COUNT);
-  set('sgLeft', SG.level.budget - SG.strings.length);
-  set('sgNotes', '🎵 ' + SG.got.length + ' / ' + SG.level.notes.length);
+  set('sgCells', SG.path.length + ' / ' + SG.level.n * SG.level.n);
+  set('sgTarget', Math.min(sgReached() + 1, SG.level.last) + ' / ' + SG.level.last);
   set('sgSong', SONGS[sgSongKey()].name + ' · Green Fox Music');
-  set('sgPlay', '▶ ' + T('sgPlay')); set('sgClear', '↺ ' + T('sgClear'));
+  set('sgHint', '💡 ' + T('hintBtn')); set('sgUndo', '↶ ' + T('undo')); set('sgClear', '↺ ' + T('sgClear'));
   set('sgTip', SG.msg ? T(SG.msg) : ''); document.getElementById('sgTip').classList.toggle('hidden', !SG.msg);
   const won = sgMode === 'won', last = sgSave.cur === STR_COUNT - 1;
   document.getElementById('sgPanel').classList.toggle('hidden', !won);
-  document.getElementById('sgPlay').disabled = sgMode !== 'build' || !SG.strings.length;
-  document.getElementById('sgClear').disabled = sgMode !== 'build' || !SG.strings.length;
+  document.getElementById('sgHint').disabled = sgMode !== 'build';
+  document.getElementById('sgUndo').disabled = sgMode !== 'build' || !SG.history.length;
+  document.getElementById('sgClear').disabled = sgMode !== 'build' || SG.path.length < 2;
   document.getElementById('sgPrev').disabled = sgSave.cur === 0;
   document.getElementById('sgNext').disabled = sgSave.cur >= sgSave.max;
   if (!won) return;
@@ -1991,14 +1947,13 @@ function renderStrings() {
   document.getElementById('sgGo').classList.toggle('hidden', last);
 }
 
-// تحويل وحدات اللوحة (10×12) إلى بكسلات
 function sgView() {
-  const w = sc.clientWidth, h = sc.clientHeight, s = Math.min(w / 10, h / 12);
-  return { w, h, s, ox: (w - 10 * s) / 2, oy: (h - 12 * s) / 2 };
+  const w = sc.clientWidth, h = sc.clientHeight, n = SG.level.n, s = (Math.min(w, h) - 16) / n;
+  return { w, h, n, s, ox: (w - n * s) / 2, oy: (h - n * s) / 2 };
 }
 function sgSize() {
   const d = window.devicePixelRatio || 1;
-  sc.width = sc.clientWidth * d; sc.height = sc.clientHeight * d;
+  sc.width = Math.floor(sc.clientWidth * d); sc.height = Math.floor(sc.clientHeight * d);
   sg.setTransform(d, 0, 0, d, 0, 0);
 }
 function sgDraw() {
@@ -2006,67 +1961,53 @@ function sgDraw() {
   // ارتفاع اللوحة يتغير عند ظهور التلميح أو اختفائه، فنعيد ضبط دقتها
   const dpr = window.devicePixelRatio || 1;
   if (sc.width !== Math.floor(sc.clientWidth * dpr) || sc.height !== Math.floor(sc.clientHeight * dpr)) sgSize();
-  const v = sgView(), L = SG.level, now = performance.now();
-  const X = x => v.ox + x * v.s, Y = y => v.oy + y * v.s;
+  const v = sgView(), L = SG.level, s = v.s, now = performance.now();
+  const X = c => v.ox + (c % v.n + 0.5) * s, Y = c => v.oy + ((c / v.n | 0) + 0.5) * s;
   sg.clearRect(0, 0, v.w, v.h);
-  // المنصتان
-  for (const [p, x0, x1] of [[L.pegs[0], 0, X(L.pegs[0].x)], [L.pegs[1], X(L.pegs[1].x), v.w]]) {
-    const top = Y(p.y), grad = sg.createLinearGradient(0, top, 0, v.h);
-    grad.addColorStop(0, '#9a6232'); grad.addColorStop(1, '#3a2010');
-    sg.fillStyle = grad; sg.fillRect(x0, top, x1 - x0, v.h - top);
-    sg.fillStyle = '#e9b96a'; sg.fillRect(x0, top, x1 - x0, 4);
+  const used = new Set(SG.path);
+  for (let c = 0; c < v.n * v.n; c++) {
+    sg.fillStyle = used.has(c) ? 'rgba(95,157,88,.55)' : 'rgba(154,98,50,.42)';
+    sg.fillRect(X(c) - s / 2 + 1, Y(c) - s / 2 + 1, s - 2, s - 2);
   }
-  const line = (a, b, color, width, wave = 0) => {
-    sg.beginPath(); sg.moveTo(X(a.x), Y(a.y));
-    sg.quadraticCurveTo((X(a.x) + X(b.x)) / 2, (Y(a.y) + Y(b.y)) / 2 + wave, X(b.x), Y(b.y));
-    sg.strokeStyle = color; sg.lineWidth = width; sg.lineCap = 'round'; sg.stroke();
-  };
-  for (const s of SG.strings) {
-    const age = (now - s.born) / 1000, wave = age < 1 ? Math.sin(age * 55) * 9 * (1 - age) : 0;
-    line(L.pegs[s.a], L.pegs[s.b], 'rgba(255,200,90,.35)', 7, wave);
-    line(L.pegs[s.a], L.pegs[s.b], '#ffd97a', 2.5, wave);
-  }
-  if (SG.drag) {
-    const bad = SG.drag.to >= 0 ? stringProblem(L, SG.drag.from, SG.drag.to)
-      : Math.hypot(SG.drag.x - L.pegs[SG.drag.from].x, SG.drag.y - L.pegs[SG.drag.from].y) > STR_LEN ? 'sgLong' : '';
-    line(L.pegs[SG.drag.from], SG.drag.to >= 0 ? L.pegs[SG.drag.to] : SG.drag, bad ? '#ff6a5a' : '#a9e39a', 3);
-  }
-  // دائرة أقصى طول حول المسمار المختار
-  const from = SG.drag ? SG.drag.from : SG.picked;
-  if (from >= 0) {
-    sg.beginPath(); sg.arc(X(L.pegs[from].x), Y(L.pegs[from].y), STR_LEN * v.s, 0, Math.PI * 2);
-    sg.setLineDash([5, 7]); sg.strokeStyle = 'rgba(255,230,190,.35)'; sg.lineWidth = 1.5; sg.stroke(); sg.setLineDash([]);
-  }
-  for (const t of L.thorns) {
+  // الوتر
+  if (SG.path.length > 1) {
     sg.beginPath();
-    for (let i = 0; i < 16; i++) {
-      const a = i * Math.PI / 8, r = (i % 2 ? 0.25 : THORN_R) * v.s;
-      sg.lineTo(X(t.x) + Math.cos(a) * r, Y(t.y) + Math.sin(a) * r);
-    }
-    sg.closePath(); sg.fillStyle = '#e0493a'; sg.fill(); sg.strokeStyle = '#ffb9a8'; sg.lineWidth = 1; sg.stroke();
+    SG.path.forEach((c, i) => i ? sg.lineTo(X(c), Y(c)) : sg.moveTo(X(c), Y(c)));
+    sg.lineCap = sg.lineJoin = 'round';
+    sg.strokeStyle = 'rgba(255,200,90,.35)'; sg.lineWidth = s * 0.36; sg.stroke();
+    sg.strokeStyle = '#ffd97a'; sg.lineWidth = Math.max(3, s * 0.14); sg.stroke();
   }
-  L.notes.forEach((n, i) => {
-    if (SG.got.includes(i)) return;
-    const k = Math.min(1.4, v.s / 44);              // حجم النوتة يتبع حجم اللوحة
-    sg.save(); sg.translate(X(n.x), Y(n.y) + Math.sin(now / 300 + i) * 2); sg.scale(k, k); drawNote(0, 0, sg); sg.restore();
+  const head = SG.path[SG.path.length - 1];
+  if (sgMode === 'build') {
+    sg.beginPath(); sg.arc(X(head), Y(head), s * (0.3 + 0.04 * Math.sin(now / 200)), 0, Math.PI * 2);
+    sg.fillStyle = 'rgba(255,230,170,.55)'; sg.fill();
+  }
+  // الجدران (حواجز الأوتار)
+  sg.lineCap = 'round';
+  for (const k of L.walls) {
+    const a = k / 100 | 0, b = k % 100, mx = (X(a) + X(b)) / 2, my = (Y(a) + Y(b)) / 2;
+    const vert = b - a === 1, half = s / 2 - 2;
+    sg.beginPath(); sg.moveTo(mx - (vert ? 0 : half), my - (vert ? half : 0)); sg.lineTo(mx + (vert ? 0 : half), my + (vert ? half : 0));
+    sg.strokeStyle = '#160a03'; sg.lineWidth = Math.max(6, s * 0.16); sg.stroke();
+    sg.strokeStyle = '#fff1cf'; sg.lineWidth = Math.max(2, s * 0.06); sg.stroke();
+  }
+  // الأرقام
+  const reached = sgReached();
+  L.num.forEach((num, c) => {
+    if (!num) return;
+    sg.beginPath(); sg.arc(X(c), Y(c), s * 0.3, 0, Math.PI * 2);
+    sg.fillStyle = num <= reached ? '#3f8a3a' : '#c92f26'; sg.fill();
+    sg.lineWidth = 2; sg.strokeStyle = num === reached + 1 ? '#fff' : '#f3d9a8'; sg.stroke();
+    sg.fillStyle = '#fff'; sg.font = 'bold ' + s * 0.34 + 'px Tahoma,Arial,sans-serif';
+    sg.textAlign = 'center'; sg.textBaseline = 'middle';
+    sg.fillText(num === L.last ? '♫' : num, X(c), Y(c) + 1);
   });
-  L.pegs.forEach((p, i) => {
-    sg.beginPath(); sg.arc(X(p.x), Y(p.y), 0.3 * v.s, 0, Math.PI * 2);
-    sg.fillStyle = p.spring ? '#5fc16a' : '#d9a15a'; sg.fill();
-    sg.lineWidth = i === from ? 4 : 2; sg.strokeStyle = i === from ? '#fff' : p.spring ? '#d8ffd0' : '#6a3f1c'; sg.stroke();
-    sg.beginPath(); sg.arc(X(p.x), Y(p.y), 0.09 * v.s, 0, Math.PI * 2); sg.fillStyle = '#3a2010'; sg.fill();
-  });
-  // النوتة الذهبية فوق المنصة اليمنى
-  const goal = L.pegs[1];
-  sg.save(); sg.shadowColor = '#ffd35a'; sg.shadowBlur = 16; sg.fillStyle = '#ffd35a';
-  sg.font = 'bold ' + 1.4 * v.s + 'px Georgia,serif'; sg.textAlign = 'center'; sg.textBaseline = 'bottom';
-  if (sgMode !== 'won') sg.fillText('♫', X(goal.x) + 0.3 * v.s, Y(goal.y) - 0.2 * v.s);
-  sg.restore();
-  const fox = SG.fox || L.pegs[0];
-  const keep = [g, cell, face];
-  g = sg; cell = 1.5 * v.s; face = 1;
-  drawFox(Math.max(0.6 * v.s, X(fox.x)) / cell - 0.5, (Y(fox.y) - 0.55 * v.s) / cell - 0.5, now);
-  [g, cell, face] = keep;
+  if (SG.fox) {
+    const keep = [g, cell, face];
+    g = sg; cell = s * 1.15; face = SG.fox.face;
+    drawFox((v.ox + SG.fox.x * s) / cell - 0.5, (v.oy + SG.fox.y * s) / cell - 0.5, now);
+    [g, cell, face] = keep;
+  }
 }
 // حلقة رسم خفيفة طالما الشاشة ظاهرة
 let sgLooping = false;
@@ -2075,128 +2016,116 @@ function sgLoop() {
   sgDraw(); requestAnimationFrame(sgLoop);
 }
 
-// أفضل طريق على الأوتار المبنية: الأكثر نوتات، وإن لم يوجد فأبعد نقطة يمكن بلوغها
-function sgRoute() {
-  const L = SG.level, next = L.pegs.map(() => []);
-  for (const s of SG.strings) { next[s.a].push(s.b); next[s.b].push(s.a); }
-  const notesOn = p => L.notes.filter(n => p.slice(1).some((j, k) => segDist(n, L.pegs[p[k]], L.pegs[j]) < 0.3)).length;
-  let best = null, far = [0];
-  (function walk(path) {
-    const at = path[path.length - 1];
-    if (at === 1) {
-      const score = notesOn(path) * 100 - path.length;
-      if (!best || score > best.score) best = { path: path.slice(), score };
-      return;
-    }
-    if (L.pegs[at].x > L.pegs[far[far.length - 1]].x) far = path.slice();
-    for (const j of next[at]) if (!path.includes(j)) walk([...path, j]);
-  })([0]);
-  return best ? { path: best.path, win: true } : { path: far, win: false };
-}
-
+// عند اكتمال الوتر يعبر الثعلب عليه على أنغام أغنية من القناة
 function sgCross() {
-  if (sgMode !== 'build' || !SG.strings.length) return;
-  const route = sgRoute(), L = SG.level, my = ++sgRun;
-  sgMode = 'walk'; SG.picked = -1; SG.msg = ''; audio();
-  if (route.win && musicOn) {                     // يعبر على أنغام أغنية من القناة
+  const L = SG.level, path = SG.path, my = ++sgRun;
+  sgMode = 'walk'; SG.drag = null; SG.msg = ''; audio();
+  if (musicOn) {
     musicIdx = -1; music.src = SONGS[sgSongKey()].file + '#t=20'; music.volume = 0.6; playMusic();
-  }
-  renderStrings();
-  let k = 0, t = 0, fall = 0, last = performance.now();
-  SG.fox = { ...L.pegs[0] };
-  if (route.path.length > 1) pluck(0);
+  } else SFX.win();
+  haptic('success'); renderStrings();
+  const at = c => ({ x: c % L.n + 0.5, y: (c / L.n | 0) + 0.5 });
+  const speed = (path.length - 1) / 3.5;            // العبور كله حوالي ثلاث ثوانٍ ونصف
+  let pos = 0, played = -1, faceX = 1, last = performance.now();
   requestAnimationFrame(function step(now) {
     if (my !== sgRun) return;
-    const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05); last = now;
-    if (k < route.path.length - 1) {
-      const a = L.pegs[route.path[k]], b = L.pegs[route.path[k + 1]];
-      t += dt * 3.2 / Math.hypot(a.x - b.x, a.y - b.y);
-      const u = Math.min(1, t);
-      SG.fox = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
-      L.notes.forEach((n, i) => {
-        if (!SG.got.includes(i) && Math.hypot(n.x - SG.fox.x, n.y - SG.fox.y) < 0.35) { SG.got.push(i); SFX.gem(); haptic('light'); renderStrings(); }
-      });
-      if (t >= 1) { k++; t = 0; if (k < route.path.length - 1) pluck(k * 2); }
-    } else if (route.win) { sgWin(); return; }
-    else {
-      if (!fall) { SFX.lose(); haptic('error'); }
-      fall += dt * 14; SG.fox.y += fall * dt;
-      if (SG.fox.y > 14) { SG.fox = null; SG.got = []; sgMode = 'build'; SG.msg = 'sgGap'; renderStrings(); return; }
-    }
+    pos += Math.min(Math.max(now - last, 0) / 1000, 0.05) * speed; last = now;
+    const k = Math.min(path.length - 2, Math.floor(pos)), u = Math.min(1, pos - k);
+    const a = at(path[k]), b = at(path[k + 1]);
+    if (b.x !== a.x) faceX = b.x > a.x ? 1 : -1;
+    SG.fox = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, face: faceX };
+    if (k !== played) { played = k; if (k % 2 === 0 && !musicOn) pluck(k / 2); }
+    if (pos >= path.length - 1) { sgWin(); return; }
     requestAnimationFrame(step);
   });
 }
 function sgWin() {
-  const i = sgSave.cur, stars = Math.max(1, SG.got.length), before = sgSave.stars[i] || 0;
+  const i = sgSave.cur, stars = Math.max(1, 3 - SG.hints), before = sgSave.stars[i] || 0;
   SG.stars = stars; SG.reward = Math.max(0, stars - before) * 10;   // مكافأة على التحسن فقط
   if (SG.reward) addAmmo(SG.reward);
   sgSave.stars[i] = Math.max(stars, before);
   sgSave.max = Math.max(sgSave.max, Math.min(STR_COUNT - 1, i + 1));
-  saveStrings(); sgMode = 'won';
-  if (!musicOn) SFX.win();
-  haptic('success'); renderStrings();
+  saveStrings(); sgMode = 'won'; renderStrings();
+}
+function sgCheck() {
+  const L = SG.level, full = SG.path.length === L.n * L.n, end = L.num[SG.path[SG.path.length - 1]] === L.last;
+  if (full && end) sgCross();
+  else SG.msg = end ? 'sgNotFull' : '';
 }
 
-function sgPoint(e) {
+// تلميح: يبقي الجزء الصحيح من الوتر ويضيف ثلاث خطوات
+function sgUseHint() {
+  if (sgMode !== 'build') return;
+  const sol = SG.level.solution;
+  let good = 0;
+  while (good < SG.path.length && SG.path[good] === sol[good]) good++;
+  SG.history.push(SG.path.slice());
+  const cut = good < SG.path.length;
+  SG.path = sol.slice(0, Math.min(sol.length - 1, good + 3));
+  SG.hints++; SG.msg = cut ? 'sgFixed' : '';
+  pluck(SG.path.length); renderStrings();
+}
+
+function sgCellAt(e, strict) {
   const box = sc.getBoundingClientRect(), v = sgView();
-  return { x: (e.clientX - box.left - v.ox) / v.s, y: (e.clientY - box.top - v.oy) / v.s };
+  const x = (e.clientX - box.left - v.ox) / v.s, y = (e.clientY - box.top - v.oy) / v.s;
+  if (x < 0 || y < 0 || x >= v.n || y >= v.n) return -1;
+  // أثناء السحب نتجاهل زوايا المربعات كي لا يدخل الوتر مربعاً بالخطأ
+  if (strict && Math.hypot(x % 1 - 0.5, y % 1 - 0.5) > 0.46) return -1;
+  return Math.floor(y) * v.n + Math.floor(x);
 }
-function pegAt(p) {
-  let best = -1, d = 0.8;
-  SG.level.pegs.forEach((q, i) => { const n = Math.hypot(p.x - q.x, p.y - q.y); if (n < d) { d = n; best = i; } });
-  return best;
+function sgStep(c) {
+  const i = SG.path.indexOf(c);
+  if (i >= 0) {                                   // الرجوع على الوتر يقصّره
+    if (i < SG.path.length - 1) { SG.path.length = i + 1; SG.msg = ''; return true; }
+    return false;
+  }
+  const n = SG.level.n;
+  let head = SG.path[SG.path.length - 1], moved = false;
+  // إذا سحب اللاعب بسرعة في خط مستقيم نملأ المربعات بينهما
+  const sameRow = (head / n | 0) === (c / n | 0), sameCol = head % n === c % n;
+  if (!sameRow && !sameCol) return false;
+  const d = sameRow ? Math.sign(c - head) : Math.sign(c - head) * n;
+  while (head !== c && canExtend(head + d)) {
+    head += d; SG.path.push(head); moved = true;
+    pluck(SG.path.length); haptic('light');
+  }
+  return moved;
 }
-function addString(a, b) {
-  if (SG.strings.some(s => (s.a === a && s.b === b) || (s.a === b && s.b === a))) return;
-  const why = SG.strings.length >= SG.level.budget ? 'sgNone' : stringProblem(SG.level, a, b);
-  SG.msg = why;
-  if (why) { haptic('error'); tone(150, 0, 0.15, 'square', 0.06); return; }
-  SG.strings.push({ a, b, born: performance.now() });
-  pluck(SG.strings.length * 2); haptic('light');
+function sgTouch(e, strict) {
+  const c = sgCellAt(e, strict);
+  if (c < 0 || !sgStep(c)) return;
+  sgCheck(); renderStrings();
 }
 sc.addEventListener('pointerdown', e => {
   e.preventDefault();
   if (!SG || sgMode !== 'build') return;
-  const p = sgPoint(e), i = pegAt(p);
-  if (i >= 0) {
-    sc.setPointerCapture(e.pointerId);
-    SG.drag = { from: i, to: -1, x: p.x, y: p.y };
-    return;
-  }
-  SG.picked = -1;
-  // لمس وتر يزيله
-  const k = SG.strings.findIndex(s => segDist(p, SG.level.pegs[s.a], SG.level.pegs[s.b]) < 0.4);
-  if (k >= 0) { SG.strings.splice(k, 1); SG.msg = ''; tone(240, 0, 0.1, 'triangle', 0.1); renderStrings(); }
+  sc.setPointerCapture(e.pointerId);
+  SG.drag = { id: e.pointerId, before: SG.path.slice() };
+  sgTouch(e, false);
 });
-sc.addEventListener('pointermove', e => {
+sc.addEventListener('pointermove', e => { if (SG && SG.drag && e.pointerId === SG.drag.id && sgMode === 'build') sgTouch(e, true); });
+function sgRelease() {
   if (!SG || !SG.drag) return;
-  const p = sgPoint(e), i = pegAt(p);
-  Object.assign(SG.drag, p, { to: i === SG.drag.from ? -1 : i });
-});
-sc.addEventListener('pointerup', () => {
-  if (!SG || !SG.drag) return;
-  const { from, to } = SG.drag;
-  SG.drag = null;
-  if (to >= 0) { addString(from, to); SG.picked = -1; }
-  // أو المس مسمارين بالتتابع
-  else if (SG.picked >= 0 && SG.picked !== from) { addString(SG.picked, from); SG.picked = -1; }
-  else SG.picked = SG.picked === from ? -1 : from;
-  renderStrings();
-});
-sc.addEventListener('pointercancel', () => { if (SG) SG.drag = null; });
+  if (SG.drag.before.join() !== SG.path.join()) SG.history.push(SG.drag.before);
+  SG.drag = null; renderStrings();
+}
+sc.addEventListener('pointerup', sgRelease);
+sc.addEventListener('pointercancel', sgRelease);
 
 function stopStrings() { sgRun++; SG = null; music.volume = 1; }
 function showStrings() {
   if (!isOpen('strings')) return;
   leaveLevel(); stopSong();
-  showScreen('strings'); sgSize(); loadStrings(sgSave.cur);
+  showScreen('strings'); loadStrings(sgSave.cur);
   if (!sgLooping) { sgLooping = true; sgLoop(); }
 }
-window.addEventListener('resize', () => { if (inStrings()) { sgSize(); sgDraw(); } });
+window.addEventListener('resize', () => { if (inStrings()) sgDraw(); });
 on('stringsBtn', showStrings);
 on('sgBack', () => { stopStrings(); showMenu(); });
-on('sgPlay', sgCross);
-on('sgClear', () => { SG.strings = []; SG.picked = -1; SG.msg = ''; renderStrings(); });
+on('sgHint', sgUseHint);
+on('sgUndo', () => { if (SG.history.length) { SG.path = SG.history.pop(); SG.msg = ''; renderStrings(); } });
+on('sgClear', () => { SG.history.push(SG.path.slice()); SG.path.length = 1; SG.msg = ''; renderStrings(); });
 on('sgPrev', () => loadStrings(sgSave.cur - 1));
 on('sgNext', () => loadStrings(sgSave.cur + 1));
 on('sgGo', () => loadStrings(sgSave.cur + 1));
